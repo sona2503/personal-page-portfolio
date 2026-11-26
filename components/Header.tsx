@@ -1,12 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-const NAV_IDS = ["experience", "portfolio", "skills", "certificates", "contact"] as const;
+const NAV_IDS = ["experience", "portfolio", "skills", "certificates", "products", "contact"] as const;
+type NavId = (typeof NAV_IDS)[number];
+
+// Di halaman utama semua menu scroll ke section.
+// Di halaman lain, menu yang punya halaman sendiri (produk) diarahkan ke halaman itu.
+const PAGE_ROUTES: Partial<Record<NavId, string>> = {
+  products: "/products",
+};
 
 export default function Header() {
   const { language, setLanguage, t } = useLanguage();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   const [dark, setDark] = useState(false);
   const [mm, setMm] = useState(false);
   const [sc, setSc] = useState(false);
@@ -25,7 +37,26 @@ export default function Header() {
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
+  // Tutup menu mobile setiap pindah halaman
   useEffect(() => {
+    setMm(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    // Di luar halaman utama: tandai menu sesuai route, cukup pantau efek scroll header
+    if (!isHome) {
+      const match = (Object.keys(PAGE_ROUTES) as NavId[]).find((id) =>
+        pathname.startsWith(PAGE_ROUTES[id]!)
+      );
+      setActiveSection(match ?? "");
+
+      const onScroll = () => setSc(window.scrollY > 20);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
+
+    // Di halaman utama: scroll spy berdasarkan section
     const ids = ["hero", ...NAV_IDS];
     const onScroll = () => {
       setSc(window.scrollY > 20);
@@ -39,19 +70,28 @@ export default function Header() {
         const el = document.getElementById(id);
         if (el && window.scrollY >= el.offsetTop - 130) {
           setActiveSection(id);
+          break;
         }
       }
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome, pathname]);
+
+  // Halaman utama: "#id" (scroll ke section)
+  // Halaman lain: route sendiri kalau ada (produk → /products), selain itu "/#id"
+  const hrefFor = (id: string) => {
+    if (isHome) return `#${id}`;
+    return PAGE_ROUTES[id as NavId] ?? `/#${id}`;
+  };
 
   const navLinkClass = (id: string) =>
     `nl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors ${
       activeSection === id ? "on !text-zinc-900 dark:!text-white" : ""
     }`;
 
-  const navLabel = (id: (typeof NAV_IDS)[number]) => t.nav[id];
+  const navLabel = (id: NavId) => t.nav[id];
 
   return (
     <header
@@ -60,17 +100,17 @@ export default function Header() {
       }`}
     >
       <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
-        <a href="#hero" className="font-display font-bold text-xl tracking-tight relative z-10">
+        <Link href={hrefFor("hero")} className="font-display font-bold text-xl tracking-tight relative z-10">
           <span className="text-zinc-900 dark:text-white">Sona</span>{" "}
           <span className="text-accent">Rianda</span>
-        </a>
+        </Link>
 
         <ul className="hidden md:flex items-center gap-8 text-sm" role="list">
           {NAV_IDS.map((id) => (
             <li key={id}>
-              <a href={`#${id}`} className={navLinkClass(id)}>
+              <Link href={hrefFor(id)} className={navLinkClass(id)}>
                 {navLabel(id)}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -103,15 +143,15 @@ export default function Header() {
             )}
           </button>
 
-          <a
-            href="#contact"
+          <Link
+            href={hrefFor("contact")}
             className="hidden md:inline-flex items-center gap-2 shimmer bg-accent text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-accent-light transition-colors"
           >
             {t.nav.hireMe}
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
-          </a>
+          </Link>
 
           <button
             onClick={() => setMm(!mm)}
@@ -137,23 +177,25 @@ export default function Header() {
           <ul className="flex flex-col px-6 py-5 gap-4 text-sm font-medium" role="list">
             {NAV_IDS.map((id) => (
               <li key={id}>
-                <a
-                  href={`#${id}`}
+                <Link
+                  href={hrefFor(id)}
                   onClick={() => setMm(false)}
-                  className="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors"
+                  className={`block transition-colors hover:text-accent ${
+                    activeSection === id ? "text-accent" : "text-zinc-700 dark:text-zinc-300"
+                  }`}
                 >
                   {navLabel(id)}
-                </a>
+                </Link>
               </li>
             ))}
             <li className="pt-2 border-t border-zinc-100 dark:border-zinc-900">
-              <a
-                href="#contact"
+              <Link
+                href={hrefFor("contact")}
                 onClick={() => setMm(false)}
                 className="inline-flex shimmer bg-accent text-white font-medium text-sm px-5 py-2.5 rounded-full"
               >
                 {t.nav.hireMe} →
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
