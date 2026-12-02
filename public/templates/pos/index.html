@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TokoKu POS — Demo Point of Sale</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --card: #ffffff;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #b45309;
+    --accent-dark: #92400e;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --sidebar: #18181b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 230px; flex-shrink: 0; background: var(--sidebar); color: #e4e4e7; display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { font-weight: 700; font-size: 19px; padding: 0 10px 22px; color: #fff; }
+  .brand span { color: #f59e0b; }
+  .brand small { display: block; font-size: 11px; font-weight: 500; color: #a1a1aa; letter-spacing: .08em; }
+  .nav button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #a1a1aa; cursor: pointer; margin-bottom: 4px; text-align: left; }
+  .nav button:hover { background: #27272a; color: #fff; }
+  .nav button.active { background: #27272a; color: #fff; box-shadow: inset 3px 0 0 #f59e0b; }
+  .nav svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav .chev { margin-left: auto; width: 14px; height: 14px; transition: transform .2s; }
+  .nav-group.open .chev { transform: rotate(90deg); }
+  .nav-group.has-active > .nav-parent { color: #fff; }
+  .nav-sub { display: none; padding-left: 28px; }
+  .nav-group.open .nav-sub { display: block; }
+  .nav-sub button { padding: 8px 12px; font-size: 13px; }
+  .sidebar .note { margin-top: auto; font-size: 12px; line-height: 1.5; color: #a1a1aa; background: #27272a; padding: 10px 12px; border-radius: 8px; }
+
+  /* ---------- Layout ---------- */
+  main { flex: 1; padding: 24px; min-width: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .muted { color: var(--muted); }
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #fafafa; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { background: #d4d4d8; border-color: #d4d4d8; cursor: not-allowed; }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { padding: 4px 10px; font-size: 13px; }
+  .input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .money { position: relative; }
+  .money span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .money .input { padding-left: 32px; text-align: right; }
+  label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .field { margin-bottom: 12px; }
+  .error { color: var(--danger); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f4f4f5; color: var(--muted); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Transaksi ---------- */
+  .pos { display: grid; grid-template-columns: 1fr 390px; gap: 18px; align-items: start; }
+  .pos > * { min-width: 0; }
+  .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .product { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+  .product:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+  .product:disabled { opacity: .5; cursor: not-allowed; }
+  .product .icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .product .name { font-weight: 600; }
+  .product .price { color: var(--accent); font-weight: 600; margin-top: 2px; }
+  .product .stock { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stock-empty { color: var(--danger); font-weight: 600; }
+
+  .cashier-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cashier-bar select { width: auto; }
+
+  .member-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 12px; background: #fafafa; }
+  .member-box label { display: flex; justify-content: space-between; }
+  .combo { position: relative; }
+  .combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,.08); z-index: 5; max-height: 220px; overflow-y: auto; }
+  .combo-item { padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  .combo-item:hover, .combo-item.hl { background: var(--accent-soft); }
+  .combo-item small { color: var(--muted); }
+  .combo-empty { padding: 10px; color: var(--muted); }
+  .member-chip { display: flex; align-items: center; gap: 10px; }
+  .member-chip .av { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .member-chip .info { flex: 1; min-width: 0; }
+  .member-chip .info b { display: block; }
+  .member-chip .info small { color: var(--muted); }
+
+  .cart h2 { margin-bottom: 10px; }
+  .cart-empty { color: var(--muted); text-align: center; padding: 24px 0; border: 1px dashed var(--line); border-radius: 10px; }
+  .cart-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cart-item .meta { font-size: 12px; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty button { width: 26px; height: 26px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  .qty input { width: 44px; text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .line-total { font-weight: 600; text-align: right; }
+  .remove { border: 0; background: none; color: var(--danger); cursor: pointer; font-size: 12px; }
+  .summary { margin-top: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 10px; }
+  .row.total { font-size: 20px; font-weight: 700; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .discount { display: flex; gap: 6px; }
+  .discount select { width: 70px; }
+  .change { font-weight: 600; }
+  .change.neg { color: var(--danger); }
+  .change.pos { color: var(--ok); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions .btn-primary { flex: 1; justify-content: center; padding: 11px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: #fafafa; }
+  tr.selected td { background: var(--accent-soft) !important; }
+
+  .grid-2 { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+  .grid-2 > *, .forms > *, .split > * { min-width: 0; }
+  .nowrap { white-space: nowrap; }
+  .split { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  .forms { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; margin-right: 8px; }
+  .form-title { display: flex; align-items: center; margin-bottom: 4px; }
+  .form-sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  tr.flash td { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+
+  .filters { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters .field { margin-bottom: 0; width: 150px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stats.four { grid-template-columns: repeat(4, 1fr); }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+  /* ---------- Laporan keuangan ---------- */
+  .statement { max-width: 760px; }
+  .statement .head { text-align: center; margin-bottom: 16px; }
+  .statement .head b { font-size: 17px; display: block; }
+  .statement table td { border-bottom: 1px solid #f4f4f5; }
+  .statement .section td { font-weight: 700; padding-top: 16px; border-bottom: 1px solid var(--line); }
+  .statement .indent td:first-child { padding-left: 26px; }
+  .statement .subtotal td { font-weight: 600; border-top: 1px solid var(--line); background: #fafafa; }
+  .statement .grand td { font-weight: 700; font-size: 15px; border-top: 2px solid var(--text); border-bottom: 3px double var(--text); }
+  .statement .neg { color: var(--danger); }
+  .demo-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  /* ---------- Karyawan & member ---------- */
+  .shift-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  .shift-cards .card b { font-size: 15px; }
+  .people { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .detail dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; }
+  .detail dt { color: var(--muted); }
+  .detail dd { font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+  .detail .hero { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .detail .hero .av { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .mini-stats div { background: #fafafa; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .mini-stats b { display: block; font-size: 16px; }
+  .mini-stats small { color: var(--muted); }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) { .pos, .grid-2, .split { grid-template-columns: 1fr; } .stats.four { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; padding: 10px; gap: 8px; overflow-x: auto; }
+    .brand { padding: 0 8px 0 4px; font-size: 16px; white-space: nowrap; }
+    .brand small { display: none; }
+    .nav { display: flex; gap: 4px; }
+    .nav button { margin: 0; white-space: nowrap; }
+    .nav-group { display: contents; }
+    .nav-parent { display: none !important; }
+    .nav-sub, .nav-group.open .nav-sub { display: contents; }
+    .sidebar .note { display: none; }
+    main { padding: 16px; }
+    .stats, .stats.four, .shift-cards { grid-template-columns: 1fr; }
+    .detail dl { grid-template-columns: 110px 1fr; }
+  }
+
+  /* ---------- Print ---------- */
+  #print-area { display: none; }
+  @media print {
+    body { background: #fff; }
+    .app, .toast { display: none !important; }
+    #print-area { display: block; }
+  }
+  .receipt { width: 72mm; font-family: "Courier New", monospace; font-size: 12px; color: #000; }
+  .receipt .c { text-align: center; }
+  .receipt .hr { border-top: 1px dashed #000; margin: 6px 0; }
+  .receipt .r { display: flex; justify-content: space-between; gap: 8px; }
+  .receipt .b { font-weight: 700; }
+  .report { font-family: system-ui, sans-serif; color: #000; font-size: 12px; }
+  .report h2 { font-size: 18px; margin-bottom: 4px; }
+  .report table { margin-top: 12px; }
+  .report th { background: #f4f4f5; color: #000; text-transform: none; letter-spacing: 0; }
+  .report td, .report th { border: 1px solid #d4d4d8; padding: 6px 8px; }
+  .report.statement-print td, .report.statement-print th { border: 0; border-bottom: 1px solid #e4e4e7; }
+</style>
+<style id="page-style"></style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">Toko<span>Ku</span><small>POINT OF SALE</small></div>
+    <nav class="nav" id="nav">
+      <button class="active" data-view="transaksi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17M17 17a2 2 0 100 4 2 2 0 000-4zM9 19a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Transaksi
+      </button>
+      <button data-view="barang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Data Barang
+      </button>
+      <button data-view="rekap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Rekap Penjualan
+      </button>
+      <div class="nav-group" id="group-laporan">
+        <button class="nav-parent" data-toggle="group-laporan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></svg>
+          Laporan
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="nav-sub">
+          <button data-view="arus-kas">Arus Kas</button>
+          <button data-view="laba-rugi">Laba Rugi</button>
+        </div>
+      </div>
+      <button data-view="karyawan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4.4a4 4 0 110 5.3M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.2M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        Karyawan
+      </button>
+      <button data-view="member">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.3 0 2.5.8 2.9 2M9 14c-1.3 0-2.5.8-2.9 2M15 11h3m-3 4h2"/></svg>
+        Member
+      </button>
+    </nav>
+    <div class="note">Mode demo: semua data kembali ke awal saat halaman dimuat ulang.</div>
+  </aside>
+
+  <main>
+    <!-- ================= TRANSAKSI ================= -->
+    <section class="view active" id="view-transaksi">
+      <div class="page-head">
+        <div>
+          <h1>Transaksi</h1>
+          <p class="sub">Klik barang untuk menambahkannya ke keranjang.</p>
+        </div>
+        <div class="cashier-bar">
+          <label for="cashier" style="margin:0">Kasir bertugas</label>
+          <select class="input" id="cashier"></select>
+          <span class="muted" id="clock"></span>
+        </div>
+      </div>
+
+      <div class="pos">
+        <div>
+          <input class="input" id="search" placeholder="Cari barang..." />
+          <div class="products" id="product-grid"></div>
+        </div>
+
+        <div class="card cart">
+          <div class="member-box">
+            <label for="member-search">Member <span class="muted" style="font-weight:400">opsional</span></label>
+            <div class="combo" id="member-combo">
+              <input class="input" id="member-search" placeholder="Cari nama, kode, atau no. HP member..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="member-list" />
+              <div class="combo-list" id="member-list" role="listbox" hidden></div>
+            </div>
+            <div class="member-chip" id="member-chip" hidden></div>
+          </div>
+
+          <h2>Keranjang</h2>
+          <div id="cart-list"></div>
+
+          <div class="summary">
+            <div class="row"><span>Subtotal</span><span id="subtotal">Rp0</span></div>
+            <div class="row">
+              <span>Diskon</span>
+              <div class="discount">
+                <input class="input money-input" id="discount-value" type="text" inputmode="numeric" placeholder="0" style="width:110px;text-align:right" />
+                <select class="input" id="discount-type">
+                  <option value="rp">Rp</option>
+                  <option value="pct">%</option>
+                </select>
+              </div>
+            </div>
+            <div class="row muted" id="discount-row" style="display:none"><span>Potongan</span><span id="discount-amount">-Rp0</span></div>
+            <div class="row total"><span>Total</span><span id="total">Rp0</span></div>
+            <div class="row">
+              <span>Bayar</span>
+              <div class="money" style="width:170px"><span>Rp</span><input class="input money-input" id="paid" type="text" inputmode="numeric" placeholder="0" aria-label="Uang diterima" /></div>
+            </div>
+            <div class="row"><span>Kembalian</span><span class="change" id="change">Rp0</span></div>
+          </div>
+
+          <div class="error" id="pos-error"></div>
+          <div class="actions">
+            <button class="btn" id="btn-clear">Batal</button>
+            <button class="btn btn-primary" id="btn-checkout" disabled>Simpan &amp; Cetak Struk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DATA BARANG ================= -->
+    <section class="view" id="view-barang">
+      <div class="page-head">
+        <div>
+          <h1>Data Barang</h1>
+          <p class="sub">Tambah barang baru, lalu isi stoknya dalam dua langkah.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="forms">
+          <form class="card" id="product-form" novalidate>
+            <h2 class="form-title"><span class="step">1</span>Tambah Barang</h2>
+            <p class="form-sub">Isi nama dan harga. Stok awal barang baru adalah 0.</p>
+            <div class="field">
+              <label for="p-name">Nama barang</label>
+              <input class="input" id="p-name" placeholder="Contoh: Roti Bakar" />
+            </div>
+            <div class="field">
+              <label for="p-price">Harga</label>
+              <div class="money"><span>Rp</span><input class="input money-input" id="p-price" type="text" inputmode="numeric" placeholder="5.000" /></div>
+            </div>
+            <div class="error" id="form-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Simpan Barang</button>
+          </form>
+          <form class="card" id="stock-form" novalidate>
+            <h2 class="form-title"><span class="step">2</span>Tambah Stok</h2>
+            <p class="form-sub">Pilih barang, lalu masukkan jumlah stok yang masuk.</p>
+            <div class="field">
+              <label for="s-product">Barang</label>
+              <select class="input" id="s-product"></select>
+            </div>
+            <div class="field">
+              <label for="s-qty">Jumlah stok masuk</label>
+              <input class="input" id="s-qty" type="number" min="1" placeholder="20" />
+            </div>
+            <div class="error" id="stock-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Tambah Stok</button>
+          </form>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama</th><th class="num">Harga</th><th class="num">Stok</th><th></th></tr></thead>
+            <tbody id="product-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REKAP ================= -->
+    <section class="view" id="view-rekap">
+      <div class="page-head">
+        <div>
+          <h1>Rekap Penjualan</h1>
+          <p class="sub">Filter transaksi berdasarkan tanggal, lalu cetak ke PDF.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-print-report">Cetak PDF</button>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <div class="field">
+            <label for="f-from">Dari tanggal</label>
+            <input class="input date-mask" id="f-from" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="f-to">Sampai tanggal</label>
+            <input class="input date-mask" id="f-to" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" />
+          </div>
+          <button class="btn btn-primary" id="btn-filter">Terapkan</button>
+          <button class="btn" id="btn-today">Hari ini</button>
+          <button class="btn" id="btn-reset">Semua</button>
+        </div>
+        <div class="error" id="filter-error"></div>
+        <div class="stats">
+          <div class="card stat"><div class="label">Jumlah transaksi</div><div class="value" id="s-count">0</div></div>
+          <div class="card stat"><div class="label">Total diskon</div><div class="value" id="s-discount">Rp0</div></div>
+          <div class="card stat"><div class="label">Total pendapatan</div><div class="value" id="s-total">Rp0</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>No. Transaksi</th><th>Tanggal</th><th>Kasir</th><th>Member</th><th>Barang</th>
+                <th class="num">Diskon</th><th class="num">Total</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="report-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ARUS KAS ================= -->
+    <section class="view" id="view-arus-kas">
+      <div class="page-head">
+        <div>
+          <h1>Laporan Arus Kas</h1>
+          <p class="sub">Laporan › Arus Kas · Metode langsung</p>
+        </div>
+        <button class="btn btn-primary" data-print-statement="cashflow">Cetak PDF</button>
+      </div>
+      <div class="card statement" id="cashflow"></div>
+    </section>
+
+    <!-- ================= LABA RUGI ================= -->
+    <section class="view" id="view-laba-rugi">
+      <div class="page-head">
+        <div>
+          <h1>Laporan Laba Rugi</h1>
+          <p class="sub">Laporan › Laba Rugi</p>
+        </div>
+        <button class="btn btn-primary" data-print-statement="income">Cetak PDF</button>
+      </div>
+      <div class="card statement" id="income"></div>
+    </section>
+
+    <!-- ================= KARYAWAN ================= -->
+    <section class="view" id="view-karyawan">
+      <div class="page-head">
+        <div>
+          <h1>Karyawan</h1>
+          <p class="sub">Daftar kasir dan jadwal shift yang menangani transaksi.</p>
+        </div>
+      </div>
+      <div class="shift-cards" id="shift-cards"></div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Nama</th><th>Jabatan</th><th>Shift</th><th>Jam Kerja</th><th>Hari Kerja</th><th>No. HP</th><th>Status Hari Ini</th><th class="num">Transaksi</th></tr></thead>
+          <tbody id="employee-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= MEMBER ================= -->
+    <section class="view" id="view-member">
+      <div class="page-head">
+        <div>
+          <h1>Member</h1>
+          <p class="sub">Data pelanggan yang terdaftar sebagai member. Klik baris untuk melihat detail.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <input class="input" id="member-filter" placeholder="Cari nama, kode, atau no. HP..." style="margin-bottom:12px" />
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kode</th><th>Nama</th><th>No. HP</th><th class="num">Total Belanja</th><th></th></tr></thead>
+              <tbody id="member-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card detail" id="member-detail"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* =====================================================================
+     DATA DEMO — semua kembali ke awal saat halaman dimuat ulang
+     ===================================================================== */
+  const STORE = { name: "TokoKu", address: "Jl. Contoh No. 1, Yogyakarta" };
+
+  let products = [
+    { id: 1, name: "Kopi", price: 5000, stock: 50 },
+    { id: 2, name: "Teh", price: 5000, stock: 50 },
+    { id: 3, name: "Kue", price: 5000, stock: 30 },
+  ];
+  let nextProductId = 4;
+
+  const members = [
+    { id: "MBR-001", name: "Andi Pratama", gender: "Laki-laki", birth: "14/03/1994", phone: "0812-0000-1101", email: "andi.pratama@example.com", address: "Jl. Melati No. 12, Sleman, Yogyakarta", job: "Karyawan swasta", joined: "05/01/2026", tier: "Gold" },
+    { id: "MBR-002", name: "Siti Rahmawati", gender: "Perempuan", birth: "22/08/1998", phone: "0813-0000-2202", email: "siti.rahma@example.com", address: "Jl. Kenanga No. 7, Bantul, Yogyakarta", job: "Guru", joined: "18/04/2026", tier: "Silver" },
+    { id: "MBR-003", name: "Bagus Santoso", gender: "Laki-laki", birth: "02/11/2001", phone: "0857-0000-3303", email: "bagus.santoso@example.com", address: "Jl. Anggrek No. 3, Kota Yogyakarta", job: "Mahasiswa", joined: "09/09/2026", tier: "Reguler" },
+  ];
+
+  // Shift: Pagi 07.00–15.00, Siang 15.00–23.00. Hari: 0 = Minggu ... 6 = Sabtu
+  const SHIFTS = {
+    pagi: { label: "Pagi", start: 7, end: 15 },
+    siang: { label: "Siang", start: 15, end: 23 },
+  };
+  const employees = [
+    { id: "K01", name: "Rina Wulandari", role: "Kasir", shift: "pagi", days: [1, 2, 3, 4, 5], phone: "0812-0000-9001" },
+    { id: "K02", name: "Budi Hartono", role: "Kasir", shift: "siang", days: [1, 2, 3, 4, 5], phone: "0812-0000-9002" },
+    { id: "K03", name: "Sari Anggraini", role: "Kasir", shift: "pagi", days: [6, 0], phone: "0812-0000-9003" },
+    { id: "K04", name: "Dimas Prasetyo", role: "Kasir Senior", shift: "siang", days: [6, 0], phone: "0812-0000-9004" },
+  ];
+
+  let cart = [];            // { id, qty }
+  let selectedMember = null;
+  let transactions = [];
+  let trxCounter = 0;
+  let activeFilter = { from: null, to: null };
+  let detailMemberId = members[0].id;
+
+  /* ================= HELPERS ================= */
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtDate = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const findProduct = (id) => products.find((p) => p.id === id);
+  const findMember = (id) => members.find((m) => m.id === id);
+  const findEmployee = (id) => employees.find((e) => e.id === id);
+  const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+  const numVal = (el) => Number(el.value.replace(/\D/g, "")) || 0;
+  function formatMoneyInput(el) {
+    const caret = el.selectionStart ?? el.value.length;
+    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, "").length;
+    const digits = el.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
+    el.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    let pos = 0, seen = 0;
+    while (pos < el.value.length && seen < digitsBefore) { if (/\d/.test(el.value[pos])) seen++; pos++; }
+    el.setSelectionRange(pos, pos);
+  }
+  document.querySelectorAll(".money-input").forEach((el) => el.addEventListener("input", () => formatMoneyInput(el)));
+
+  function parseDate(str) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) return null;
+    return d;
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function printHtml(html, pageCss) {
+    $("print-area").innerHTML = html;
+    $("page-style").textContent = `@media print { @page { ${pageCss} } }`;
+    setTimeout(() => window.print(), 50);
+  }
+  window.addEventListener("afterprint", () => {
+    $("print-area").innerHTML = "";
+    $("page-style").textContent = "";
+  });
+
+  /* ================= NAVIGASI ================= */
+  const RENDERERS = {
+    rekap: () => renderReport(),
+    "arus-kas": () => renderCashflow(),
+    "laba-rugi": () => renderIncome(),
+    karyawan: () => renderEmployees(),
+    member: () => renderMembers(),
+  };
+
+  function showView(view) {
+    document.querySelectorAll("#nav [data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    const inLaporan = view === "arus-kas" || view === "laba-rugi";
+    $("group-laporan").classList.toggle("has-active", inLaporan);
+    if (inLaporan) $("group-laporan").classList.add("open");
+    RENDERERS[view]?.();
+  }
+
+  $("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.toggle) {
+      const g = $(b.dataset.toggle);
+      g.classList.toggle("open");
+      if (g.classList.contains("open") && !g.classList.contains("has-active")) showView("arus-kas");
+      return;
+    }
+    showView(b.dataset.view);
+  });
+
+  function tick() {
+    const d = new Date();
+    $("clock").textContent = `${fmtDate(d)} · ${fmtTime(d)}`;
+  }
+  tick();
+  setInterval(tick, 30000);
+
+  /* ================= KASIR BERTUGAS ================= */
+  function onDuty(emp, date = new Date()) {
+    const s = SHIFTS[emp.shift];
+    const h = date.getHours();
+    return emp.days.includes(date.getDay()) && h >= s.start && h < s.end;
+  }
+  function renderCashierSelect() {
+    const now = new Date();
+    const current = employees.find((e) => onDuty(e, now));
+    $("cashier").innerHTML = employees.map((e) =>
+      `<option value="${e.id}">${e.name} · Shift ${SHIFTS[e.shift].label}${onDuty(e, now) ? " (bertugas)" : ""}</option>`).join("");
+    $("cashier").value = (current ?? employees[0]).id;
+  }
+
+  /* ================= MEMBER PICKER ================= */
+  let comboIndex = -1;
+  // Cocokkan nama/kode, atau angka no. HP (minimal 3 digit)
+  function matchMember(m, q) {
+    const t = q.toLowerCase();
+    const digits = q.replace(/\D/g, "");
+    return m.name.toLowerCase().includes(t) || m.id.toLowerCase().includes(t)
+      || (digits.length >= 3 && m.phone.replace(/\D/g, "").includes(digits));
+  }
+
+  function openCombo() {
+    const q = $("member-search").value.trim();
+    const list = members.filter((m) => !q || matchMember(m, q));
+    comboIndex = list.length ? 0 : -1;
+    $("member-list").innerHTML = list.length
+      ? list.map((m, i) => `<div class="combo-item ${i === 0 ? "hl" : ""}" role="option" data-member="${m.id}">
+          <span>${escapeHtml(m.name)}<br><small>${m.id} · ${m.phone}</small></span><span class="badge accent">${m.tier}</span>
+        </div>`).join("")
+      : `<div class="combo-empty">Member tidak ditemukan</div>`;
+    $("member-list").hidden = false;
+    $("member-search").setAttribute("aria-expanded", "true");
+  }
+  function closeCombo() {
+    $("member-list").hidden = true;
+    $("member-search").setAttribute("aria-expanded", "false");
+  }
+  function selectMember(id) {
+    selectedMember = id ? findMember(id) : null;
+    $("member-search").value = "";
+    closeCombo();
+    renderMemberChip();
+  }
+  function renderMemberChip() {
+    const chip = $("member-chip");
+    $("member-combo").hidden = !!selectedMember;
+    chip.hidden = !selectedMember;
+    if (!selectedMember) return;
+    const m = selectedMember;
+    chip.innerHTML = `<div class="av">${m.name.charAt(0)}</div>
+      <div class="info"><b>${escapeHtml(m.name)}</b><small>${m.id} · ${m.phone} · ${m.tier}</small></div>
+      <button class="btn btn-sm" id="member-clear">Ganti</button>`;
+    $("member-clear").addEventListener("click", () => { selectMember(null); $("member-search").focus(); });
+  }
+
+  $("member-search").addEventListener("focus", openCombo);
+  $("member-search").addEventListener("input", openCombo);
+  $("member-search").addEventListener("keydown", (e) => {
+    const items = [...$("member-list").querySelectorAll(".combo-item")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!items.length) return;
+      comboIndex = (comboIndex + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items.forEach((it, i) => it.classList.toggle("hl", i === comboIndex));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (items[comboIndex]) selectMember(items[comboIndex].dataset.member);
+    } else if (e.key === "Escape") closeCombo();
+  });
+  $("member-list").addEventListener("mousedown", (e) => {
+    const it = e.target.closest(".combo-item");
+    if (it) { e.preventDefault(); selectMember(it.dataset.member); }
+  });
+  $("member-search").addEventListener("blur", () => setTimeout(closeCombo, 100));
+
+  /* ================= TRANSAKSI ================= */
+  const inCart = (id) => cart.find((c) => c.id === id)?.qty || 0;
+
+  function renderProducts() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = products.filter((p) => p.name.toLowerCase().includes(q));
+    $("product-grid").innerHTML = list.length
+      ? list.map((p) => {
+          const left = p.stock - inCart(p.id);
+          return `<button class="product" data-id="${p.id}" ${left <= 0 ? "disabled" : ""}>
+            <div class="icon">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="price">${rupiah(p.price)}</div>
+            <div class="stock">${left > 0 ? `Sisa stok: ${left}` : `<span class="stock-empty">Stok habis</span>`}</div>
+          </button>`;
+        }).join("")
+      : `<p class="muted">Barang tidak ditemukan.</p>`;
+  }
+  $("product-grid").addEventListener("click", (e) => {
+    const el = e.target.closest(".product");
+    if (!el || el.disabled) return;
+    addToCart(+el.dataset.id);
+  });
+  $("search").addEventListener("input", renderProducts);
+
+  function addToCart(id) {
+    const p = findProduct(id);
+    const item = cart.find((c) => c.id === id);
+    if (inCart(id) >= p.stock) return toast(`Stok ${p.name} tidak cukup`);
+    item ? item.qty++ : cart.push({ id, qty: 1 });
+    renderCart();
+  }
+  function setQty(id, qty) {
+    const p = findProduct(id);
+    qty = Math.floor(Number(qty) || 0);
+    if (qty > p.stock) { qty = p.stock; toast(`Stok ${p.name} hanya ${p.stock}`); }
+    if (qty <= 0) cart = cart.filter((c) => c.id !== id);
+    else cart.find((c) => c.id === id).qty = qty;
+    renderCart();
+  }
+
+  function cartTotals() {
+    const subtotal = cart.reduce((s, c) => s + findProduct(c.id).price * c.qty, 0);
+    const type = $("discount-type").value;
+    let value = numVal($("discount-value"));
+    if (type === "pct") value = Math.min(value, 100);
+    let discount = type === "pct" ? Math.round((subtotal * value) / 100) : value;
+    discount = Math.min(discount, subtotal);
+    const total = subtotal - discount;
+    const paid = numVal($("paid"));
+    return { subtotal, type, value, discount, total, paid, change: paid - total };
+  }
+
+  function renderCart() {
+    $("cart-list").innerHTML = cart.length
+      ? cart.map((c) => {
+          const p = findProduct(c.id);
+          return `<div class="cart-item">
+            <div>
+              <div style="font-weight:600">${escapeHtml(p.name)}</div>
+              <div class="meta">${rupiah(p.price)} / item · <button class="remove" data-remove="${c.id}">hapus</button></div>
+            </div>
+            <div class="line-total">${rupiah(p.price * c.qty)}</div>
+            <div class="qty">
+              <button data-dec="${c.id}" aria-label="Kurangi">−</button>
+              <input type="number" min="0" value="${c.qty}" data-qty="${c.id}" aria-label="Jumlah ${escapeHtml(p.name)}" />
+              <button data-inc="${c.id}" aria-label="Tambah">+</button>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="cart-empty">Keranjang masih kosong</div>`;
+    renderSummary();
+    renderProducts();
+  }
+  $("cart-list").addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.dataset.inc) addToCart(+t.dataset.inc);
+    if (t.dataset.dec) setQty(+t.dataset.dec, inCart(+t.dataset.dec) - 1);
+    if (t.dataset.remove) setQty(+t.dataset.remove, 0);
+  });
+  $("cart-list").addEventListener("change", (e) => {
+    if (e.target.dataset.qty) setQty(+e.target.dataset.qty, e.target.value);
+  });
+
+  function renderSummary() {
+    if ($("discount-type").value === "pct" && numVal($("discount-value")) > 100) $("discount-value").value = "100";
+    const t = cartTotals();
+    $("subtotal").textContent = rupiah(t.subtotal);
+    $("discount-row").style.display = t.discount > 0 ? "flex" : "none";
+    $("discount-amount").textContent = "-" + rupiah(t.discount);
+    $("total").textContent = rupiah(t.total);
+    const ch = $("change");
+    if (!$("paid").value) { ch.textContent = "Rp0"; ch.className = "change"; }
+    else if (t.change < 0) { ch.textContent = "Kurang " + rupiah(-t.change); ch.className = "change neg"; }
+    else { ch.textContent = rupiah(t.change); ch.className = "change pos"; }
+    $("btn-checkout").disabled = !cart.length || t.paid < t.total;
+    $("pos-error").textContent = "";
+  }
+  ["discount-value", "discount-type", "paid"].forEach((id) => $(id).addEventListener("input", renderSummary));
+  $("discount-type").addEventListener("change", () => { $("discount-value").value = ""; renderSummary(); });
+
+  function resetPos() {
+    cart = [];
+    $("discount-value").value = "";
+    $("discount-type").value = "rp";
+    $("paid").value = "";
+    selectMember(null);
+    renderCart();
+  }
+  $("btn-clear").addEventListener("click", resetPos);
+
+  function createTransaction(items, totals, extra, date = new Date()) {
+    trxCounter++;
+    const trx = {
+      no: `TRX-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${String(trxCounter).padStart(4, "0")}`,
+      date, items,
+      subtotal: totals.subtotal,
+      discountLabel: totals.type === "pct" && totals.discount > 0 ? `${totals.value}%` : "",
+      discount: totals.discount,
+      total: totals.total,
+      paid: totals.paid,
+      change: totals.paid - totals.total,
+      memberId: extra.memberId || null,
+      cashierId: extra.cashierId,
+    };
+    transactions.push(trx);
+    return trx;
+  }
+
+  $("btn-checkout").addEventListener("click", () => {
+    const t = cartTotals();
+    if (!cart.length) return ($("pos-error").textContent = "Keranjang masih kosong.");
+    if (t.paid < t.total) return ($("pos-error").textContent = "Uang yang dibayarkan kurang.");
+    const items = cart.map((c) => {
+      const p = findProduct(c.id);
+      p.stock -= c.qty;
+      return { name: p.name, price: p.price, qty: c.qty };
+    });
+    const trx = createTransaction(items, t, { memberId: selectedMember?.id, cashierId: $("cashier").value });
+    resetPos();
+    renderProductTable();
+    toast(`Transaksi ${trx.no} tersimpan`);
+    printReceipt(trx);
+  });
+
+  /* ================= STRUK ================= */
+  function receiptHtml(trx) {
+    const m = trx.memberId ? findMember(trx.memberId) : null;
+    const lines = trx.items.map((i) => `
+      <div>${escapeHtml(i.name)}</div>
+      <div class="r"><span>${i.qty} x ${rupiah(i.price)}</span><span>${rupiah(i.qty * i.price)}</span></div>`).join("");
+    return `<div class="receipt">
+      <div class="c b">${STORE.name}</div>
+      <div class="c">${STORE.address}</div>
+      <div class="hr"></div>
+      <div class="r"><span>No</span><span>${trx.no}</span></div>
+      <div class="r"><span>Tanggal</span><span>${fmtDate(trx.date)} ${fmtTime(trx.date)}</span></div>
+      <div class="r"><span>Kasir</span><span>${escapeHtml(findEmployee(trx.cashierId)?.name ?? "-")}</span></div>
+      ${m ? `<div class="r"><span>Member</span><span>${escapeHtml(m.name)}</span></div><div class="r"><span></span><span>${m.id}</span></div>` : ""}
+      <div class="hr"></div>
+      ${lines}
+      <div class="hr"></div>
+      <div class="r"><span>Subtotal</span><span>${rupiah(trx.subtotal)}</span></div>
+      ${trx.discount > 0 ? `<div class="r"><span>Diskon ${trx.discountLabel}</span><span>-${rupiah(trx.discount)}</span></div>` : ""}
+      <div class="r b"><span>TOTAL</span><span>${rupiah(trx.total)}</span></div>
+      <div class="r"><span>Bayar</span><span>${rupiah(trx.paid)}</span></div>
+      <div class="r"><span>Kembalian</span><span>${rupiah(trx.change)}</span></div>
+      <div class="hr"></div>
+      <div class="c">${m ? `Terima kasih, ${escapeHtml(m.name.split(" ")[0])}!` : "Terima kasih atas kunjungan Anda"}</div>
+    </div>`;
+  }
+  const printReceipt = (trx) => printHtml(receiptHtml(trx), "size: 80mm auto; margin: 4mm;");
+
+  /* ================= DATA BARANG ================= */
+  function renderProductTable(highlightId) {
+    $("product-table").innerHTML = products.map((p, i) => `
+      <tr class="${p.id === highlightId ? "flash" : ""}">
+        <td>${i + 1}</td>
+        <td>${escapeHtml(p.name)}</td>
+        <td class="num">${rupiah(p.price)}</td>
+        <td class="num">${p.stock > 0 ? p.stock : `<span class="stock-empty">0</span>`}</td>
+        <td class="num"><button class="btn btn-sm btn-danger" data-delete="${p.id}">Hapus</button></td>
+      </tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada barang.</td></tr>`;
+    renderStockOptions();
+    renderProducts();
+  }
+  function renderStockOptions(selectId) {
+    const sel = $("s-product");
+    const keep = selectId ?? Number(sel.value);
+    sel.innerHTML = products.length
+      ? products.map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (stok ${p.stock})</option>`).join("")
+      : `<option value="">Belum ada barang</option>`;
+    if (products.some((p) => p.id === keep)) sel.value = keep;
+  }
+  $("product-table").addEventListener("click", (e) => {
+    const id = +e.target.dataset.delete;
+    if (!id) return;
+    const p = findProduct(id);
+    products = products.filter((x) => x.id !== id);
+    cart = cart.filter((c) => c.id !== id);
+    renderProductTable();
+    renderCart();
+    toast(`${p.name} dihapus`);
+  });
+  $("product-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("p-name").value.trim();
+    const price = numVal($("p-price"));
+    const err = $("form-error");
+    if (!name) return (err.textContent = "Nama barang wajib diisi.");
+    if (products.some((p) => p.name.toLowerCase() === name.toLowerCase())) return (err.textContent = "Nama barang sudah ada.");
+    if (price <= 0) return (err.textContent = "Harga harus lebih dari 0.");
+    const id = nextProductId++;
+    products.push({ id, name, price, stock: 0 });
+    err.textContent = "";
+    e.target.reset();
+    renderProductTable(id);
+    renderStockOptions(id);
+    $("s-qty").focus();
+    toast(`${name} ditambahkan. Lanjut isi stoknya.`);
+  });
+  $("stock-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const err = $("stock-error");
+    const p = findProduct(Number($("s-product").value));
+    const qty = Number($("s-qty").value);
+    if (!p) return (err.textContent = "Pilih barang terlebih dahulu.");
+    if (!Number.isInteger(qty) || qty <= 0 || $("s-qty").value === "") return (err.textContent = "Jumlah stok harus bilangan bulat lebih dari 0.");
+    p.stock += qty;
+    err.textContent = "";
+    $("s-qty").value = "";
+    renderProductTable(p.id);
+    toast(`Stok ${p.name} +${qty} (sekarang ${p.stock})`);
+  });
+
+  /* ================= REKAP ================= */
+  document.querySelectorAll(".date-mask").forEach((input) => {
+    input.addEventListener("input", () => {
+      const d = input.value.replace(/\D/g, "").slice(0, 8);
+      input.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    });
+  });
+  function filteredTransactions() {
+    return transactions.filter((t) => {
+      const day = new Date(t.date.getFullYear(), t.date.getMonth(), t.date.getDate());
+      if (activeFilter.from && day < activeFilter.from) return false;
+      if (activeFilter.to && day > activeFilter.to) return false;
+      return true;
+    }).sort((a, b) => b.date - a.date);
+  }
+  function filterLabel() {
+    const { from, to } = activeFilter;
+    if (from && to) return `${fmtDate(from)} s.d. ${fmtDate(to)}`;
+    if (from) return `Sejak ${fmtDate(from)}`;
+    if (to) return `Sampai ${fmtDate(to)}`;
+    return "Semua tanggal";
+  }
+  const itemSummary = (t) => t.items.map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ");
+  const memberName = (t) => (t.memberId ? escapeHtml(findMember(t.memberId).name) : "-");
+  const cashierName = (t) => escapeHtml(findEmployee(t.cashierId)?.name.split(" ")[0] ?? "-");
+
+  function renderReport() {
+    const list = filteredTransactions();
+    $("s-count").textContent = list.length;
+    $("s-discount").textContent = rupiah(list.reduce((s, t) => s + t.discount, 0));
+    $("s-total").textContent = rupiah(list.reduce((s, t) => s + t.total, 0));
+    $("report-table").innerHTML = list.length
+      ? list.map((t, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${t.no}</td>
+          <td>${fmtDate(t.date)}<div class="muted">${fmtTime(t.date)}</div></td>
+          <td>${cashierName(t)}</td>
+          <td>${memberName(t)}</td>
+          <td>${itemSummary(t)}</td>
+          <td class="num">${t.discount ? "-" + rupiah(t.discount) : "-"}</td>
+          <td class="num"><b>${rupiah(t.total)}</b></td>
+          <td class="num"><button class="btn btn-sm" data-receipt="${t.no}">Struk</button></td>
+        </tr>`).join("")
+      : `<tr><td colspan="9" class="muted">Tidak ada transaksi pada rentang tanggal ini.</td></tr>`;
+  }
+  $("report-table").addEventListener("click", (e) => {
+    const no = e.target.dataset.receipt;
+    if (no) printReceipt(transactions.find((t) => t.no === no));
+  });
+  $("btn-filter").addEventListener("click", () => {
+    const fromStr = $("f-from").value, toStr = $("f-to").value;
+    const from = fromStr ? parseDate(fromStr) : null;
+    const to = toStr ? parseDate(toStr) : null;
+    const err = $("filter-error");
+    if (fromStr && !from) return (err.textContent = "Tanggal awal tidak valid. Gunakan format dd/mm/yyyy.");
+    if (toStr && !to) return (err.textContent = "Tanggal akhir tidak valid. Gunakan format dd/mm/yyyy.");
+    if (from && to && from > to) return (err.textContent = "Tanggal awal tidak boleh setelah tanggal akhir.");
+    err.textContent = "";
+    activeFilter = { from, to };
+    renderReport();
+  });
+  $("btn-today").addEventListener("click", () => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    $("f-from").value = $("f-to").value = fmtDate(today);
+    $("filter-error").textContent = "";
+    activeFilter = { from: today, to: today };
+    renderReport();
+  });
+  $("btn-reset").addEventListener("click", () => {
+    $("f-from").value = $("f-to").value = "";
+    $("filter-error").textContent = "";
+    activeFilter = { from: null, to: null };
+    renderReport();
+  });
+  $("btn-print-report").addEventListener("click", () => {
+    const list = filteredTransactions();
+    const sum = (k) => list.reduce((s, t) => s + t[k], 0);
+    const rows = list.map((t, i) => `
+      <tr><td>${i + 1}</td><td>${t.no}</td><td>${fmtDate(t.date)} ${fmtTime(t.date)}</td><td>${cashierName(t)}</td><td>${memberName(t)}</td>
+      <td>${itemSummary(t)}</td><td class="num">${t.discount ? "-" + rupiah(t.discount) : "-"}</td><td class="num">${rupiah(t.total)}</td></tr>`).join("")
+      || `<tr><td colspan="8">Tidak ada transaksi.</td></tr>`;
+    printHtml(`<div class="report">
+      <h2>Rekap Penjualan — ${STORE.name}</h2>
+      <p>Periode: ${filterLabel()} · Dicetak: ${fmtDate(new Date())} ${fmtTime(new Date())}</p>
+      <table>
+        <thead><tr><th>#</th><th>No. Transaksi</th><th>Tanggal</th><th>Kasir</th><th>Member</th><th>Barang</th><th class="num">Diskon</th><th class="num">Total</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><th colspan="6">Total (${list.length} transaksi)</th><th class="num">-${rupiah(sum("discount"))}</th><th class="num">${rupiah(sum("total"))}</th></tr></tfoot>
+      </table>
+    </div>`, "size: A4 landscape; margin: 12mm;");
+  });
+
+  /* ================= LAPORAN KEUANGAN (DATA CONTOH) ================= */
+  const now0 = new Date();
+  const PERIOD = `${MONTHS[now0.getMonth()]} ${now0.getFullYear()}`;
+  const periodEnd = new Date(now0.getFullYear(), now0.getMonth() + 1, 0);
+
+  const INCOME = {
+    revenue: [["Penjualan", 45750000], ["Retur & potongan penjualan", -850000]],
+    cogs: 18300000,
+    expenses: [
+      ["Beban gaji karyawan", 9000000],
+      ["Beban sewa tempat", 3500000],
+      ["Beban listrik, air & internet", 1250000],
+      ["Beban pemasaran", 750000],
+      ["Beban penyusutan peralatan", 500000],
+      ["Beban lain-lain", 400000],
+    ],
+    taxRate: 0.005, // contoh: PPh final 0,5% dari omzet
+  };
+
+  const CASHFLOW = {
+    opening: 8500000,
+    operating: [
+      ["Penerimaan dari penjualan tunai", 31200000],
+      ["Penerimaan dari penjualan non-tunai (QRIS/transfer)", 13700000],
+      ["Pembayaran ke pemasok barang", -17800000],
+      ["Pembayaran gaji karyawan", -9000000],
+      ["Pembayaran sewa tempat", -3500000],
+      ["Pembayaran listrik, air & internet", -1250000],
+      ["Pembayaran pemasaran", -750000],
+      ["Pembayaran pajak", -228750],
+    ],
+    investing: [["Pembelian peralatan kasir & printer", -2000000]],
+    financing: [["Setoran modal pemilik", 1000000], ["Pengambilan pribadi pemilik (prive)", -1500000]],
+  };
+
+  const sumRows = (rows) => rows.reduce((s, [, v]) => s + v, 0);
+  const valCell = (v) => `<td class="num ${v < 0 ? "neg" : ""}">${v < 0 ? `(${rupiah(-v)})` : rupiah(v)}</td>`;
+  const rowsHtml = (rows) => rows.map(([l, v]) => `<tr class="indent"><td>${l}</td>${valCell(v)}</tr>`).join("");
+  const stHead = (title) => `<div class="head"><b>${STORE.name}</b>${title}<br><span class="muted">Periode ${PERIOD} (per ${fmtDate(periodEnd)})</span></div>`;
+
+  function incomeHtml() {
+    const netRevenue = sumRows(INCOME.revenue);
+    const gross = netRevenue - INCOME.cogs;
+    const opex = sumRows(INCOME.expenses);
+    const operating = gross - opex;
+    const tax = Math.round(INCOME.revenue[0][1] * INCOME.taxRate);
+    const net = operating - tax;
+    return `${stHead("Laporan Laba Rugi")}
+      <table>
+        <tr class="section"><td colspan="2">Pendapatan</td></tr>
+        ${rowsHtml(INCOME.revenue)}
+        <tr class="subtotal"><td>Pendapatan bersih</td>${valCell(netRevenue)}</tr>
+        <tr class="indent"><td>Harga pokok penjualan (HPP)</td>${valCell(-INCOME.cogs)}</tr>
+        <tr class="subtotal"><td>Laba kotor</td>${valCell(gross)}</tr>
+        <tr class="section"><td colspan="2">Beban operasional</td></tr>
+        ${rowsHtml(INCOME.expenses.map(([l, v]) => [l, -v]))}
+        <tr class="subtotal"><td>Total beban operasional</td>${valCell(-opex)}</tr>
+        <tr class="subtotal"><td>Laba operasional</td>${valCell(operating)}</tr>
+        <tr class="indent"><td>Pajak penghasilan (contoh: PPh final 0,5% × omzet)</td>${valCell(-tax)}</tr>
+        <tr class="grand"><td>Laba bersih</td>${valCell(net)}</tr>
+      </table>
+      <p class="demo-note">Data contoh untuk ilustrasi. Pada aplikasi asli, laporan disusun otomatis dari transaksi, pembelian, dan biaya yang dicatat, mengikuti standar akuntansi yang dipakai usaha Anda.</p>`;
+  }
+
+  function cashflowHtml() {
+    const op = sumRows(CASHFLOW.operating), inv = sumRows(CASHFLOW.investing), fin = sumRows(CASHFLOW.financing);
+    const change = op + inv + fin;
+    return `${stHead("Laporan Arus Kas (metode langsung)")}
+      <table>
+        <tr class="section"><td colspan="2">Arus kas dari aktivitas operasi</td></tr>
+        ${rowsHtml(CASHFLOW.operating)}
+        <tr class="subtotal"><td>Kas bersih dari aktivitas operasi</td>${valCell(op)}</tr>
+        <tr class="section"><td colspan="2">Arus kas dari aktivitas investasi</td></tr>
+        ${rowsHtml(CASHFLOW.investing)}
+        <tr class="subtotal"><td>Kas bersih dari aktivitas investasi</td>${valCell(inv)}</tr>
+        <tr class="section"><td colspan="2">Arus kas dari aktivitas pendanaan</td></tr>
+        ${rowsHtml(CASHFLOW.financing)}
+        <tr class="subtotal"><td>Kas bersih dari aktivitas pendanaan</td>${valCell(fin)}</tr>
+        <tr class="subtotal"><td>Kenaikan (penurunan) kas</td>${valCell(change)}</tr>
+        <tr class="indent"><td>Saldo kas awal periode</td>${valCell(CASHFLOW.opening)}</tr>
+        <tr class="grand"><td>Saldo kas akhir periode</td>${valCell(CASHFLOW.opening + change)}</tr>
+      </table>
+      <p class="demo-note">Data contoh untuk ilustrasi. Pada aplikasi asli, arus kas dihitung otomatis dari penjualan, pembayaran, dan mutasi kas/bank.</p>`;
+  }
+
+  const renderIncome = () => ($("income").innerHTML = incomeHtml());
+  const renderCashflow = () => ($("cashflow").innerHTML = cashflowHtml());
+  document.querySelectorAll("[data-print-statement]").forEach((b) => b.addEventListener("click", () => {
+    const html = b.dataset.printStatement === "income" ? incomeHtml() : cashflowHtml();
+    printHtml(`<div class="report statement-print statement">${html}</div>`, "size: A4; margin: 15mm;");
+  }));
+
+  /* ================= KARYAWAN ================= */
+  const dayRange = (days) => {
+    const key = days.join(",");
+    if (key === "1,2,3,4,5") return "Senin – Jumat";
+    if (key === "6,0") return "Sabtu – Minggu";
+    return days.map((d) => DAY_NAMES[d]).join(", ");
+  };
+  function renderEmployees() {
+    const now = new Date();
+    $("shift-cards").innerHTML = Object.entries(SHIFTS).map(([key, s]) => {
+      const list = employees.filter((e) => e.shift === key);
+      return `<div class="card">
+        <b>Shift ${s.label}</b> <span class="muted">${pad(s.start)}.00 – ${pad(s.end)}.00</span>
+        <div class="people">${list.map((e) => `<span class="badge ${onDuty(e, now) ? "ok" : ""}">${e.name} · ${dayRange(e.days)}</span>`).join("")}</div>
+      </div>`;
+    }).join("");
+    $("employee-table").innerHTML = employees.map((e) => {
+      const s = SHIFTS[e.shift];
+      const working = e.days.includes(now.getDay());
+      const status = onDuty(e, now) ? `<span class="badge ok">Sedang bertugas</span>`
+        : working ? `<span class="badge">Di luar jam shift</span>` : `<span class="badge">Libur</span>`;
+      const count = transactions.filter((t) => t.cashierId === e.id).length;
+      return `<tr>
+        <td><b>${e.name}</b></td><td>${e.role}</td><td>${s.label}</td>
+        <td>${pad(s.start)}.00 – ${pad(s.end)}.00</td><td>${dayRange(e.days)}</td><td>${e.phone}</td>
+        <td>${status}</td><td class="num">${count}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  /* ================= MEMBER ================= */
+  const memberTrx = (id) => transactions.filter((t) => t.memberId === id).sort((a, b) => b.date - a.date);
+
+  function renderMembers() {
+    const q = $("member-filter").value.trim();
+    const list = members.filter((m) => !q || matchMember(m, q));
+    $("member-table").innerHTML = list.length
+      ? list.map((m) => {
+          const spent = memberTrx(m.id).reduce((s, t) => s + t.total, 0);
+          return `<tr class="clickable ${m.id === detailMemberId ? "selected" : ""}" data-member="${m.id}">
+            <td class="nowrap">${m.id}</td><td><b>${escapeHtml(m.name)}</b><div class="muted">${m.tier}</div></td>
+            <td class="nowrap">${m.phone}</td><td class="num">${rupiah(spent)}</td>
+            <td class="num"><button class="btn btn-sm" data-member="${m.id}">Detail</button></td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="5" class="muted">Member tidak ditemukan.</td></tr>`;
+    renderMemberDetail();
+  }
+
+  function renderMemberDetail() {
+    const m = findMember(detailMemberId);
+    const trx = memberTrx(m.id);
+    const spent = trx.reduce((s, t) => s + t.total, 0);
+    $("member-detail").innerHTML = `
+      <div class="hero">
+        <div class="av">${m.name.charAt(0)}</div>
+        <div><b style="font-size:16px">${escapeHtml(m.name)}</b><div class="muted">${m.id} · <span class="badge accent">${m.tier}</span></div></div>
+      </div>
+      <h2>Data diri</h2>
+      <dl>
+        <dt>Jenis kelamin</dt><dd>${m.gender}</dd>
+        <dt>Tanggal lahir</dt><dd>${m.birth}</dd>
+        <dt>Pekerjaan</dt><dd>${m.job}</dd>
+        <dt>No. HP</dt><dd>${m.phone}</dd>
+        <dt>Email</dt><dd>${m.email}</dd>
+        <dt>Alamat</dt><dd>${escapeHtml(m.address)}</dd>
+        <dt>Bergabung</dt><dd>${m.joined}</dd>
+      </dl>
+      <div class="mini-stats">
+        <div><small>Jumlah transaksi</small><b>${trx.length}</b></div>
+        <div><small>Total belanja</small><b>${rupiah(spent)}</b></div>
+      </div>
+      <h2>Riwayat belanja</h2>
+      ${trx.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Tanggal</th><th>Barang</th><th class="num">Total</th></tr></thead>
+        <tbody>${trx.map((t) => `<tr><td>${fmtDate(t.date)}</td><td>${itemSummary(t)}</td><td class="num">${rupiah(t.total)}</td></tr>`).join("")}</tbody>
+      </table></div>` : `<p class="muted">Belum ada transaksi.</p>`}`;
+  }
+
+  $("member-table").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-member]");
+    if (!row) return;
+    detailMemberId = row.dataset.member;
+    renderMembers();
+    if (window.innerWidth < 1100) $("member-detail").scrollIntoView({ behavior: "smooth" });
+  });
+  $("member-filter").addEventListener("input", renderMembers);
+
+  /* ================= CONTOH TRANSAKSI AWAL ================= */
+  (function seed() {
+    const daysAgo = (n, h, m) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      d.setHours(h, m, 0, 0);
+      return d;
+    };
+    // Kasir mengikuti jadwal shift pada tanggal & jam transaksi
+    const cashierAt = (date) => (employees.find((e) => onDuty(e, date)) ?? employees[0]).id;
+    const sample = [
+      { date: daysAgo(4, 9, 15), items: [["Kopi", 2], ["Kue", 1]], disc: 0, member: "MBR-001" },
+      { date: daysAgo(3, 16, 20), items: [["Teh", 2], ["Kue", 2]], disc: 0, member: null },
+      { date: daysAgo(2, 10, 5), items: [["Kopi", 3]], disc: 1500, member: "MBR-002" },
+      { date: daysAgo(1, 14, 40), items: [["Teh", 3]], disc: 2000, member: "MBR-001" },
+      { date: daysAgo(1, 19, 10), items: [["Kopi", 1], ["Teh", 1]], disc: 0, member: "MBR-003" },
+      { date: daysAgo(0, 8, 5), items: [["Kopi", 1], ["Teh", 1], ["Kue", 2]], disc: 0, member: null },
+    ];
+    sample.forEach(({ date, items, disc, member }) => {
+      const list = items.map(([name, qty]) => ({ name, price: 5000, qty }));
+      const subtotal = list.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal - disc;
+      const paid = Math.ceil(total / 10000) * 10000;
+      createTransaction(list, { subtotal, type: "rp", value: disc, discount: disc, total, paid }, { memberId: member, cashierId: cashierAt(date) }, date);
+    });
+  })();
+
+  renderCashierSelect();
+  renderProductTable();
+  renderCart();
+</script>
+</body>
+</html>

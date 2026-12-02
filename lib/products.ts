@@ -256,8 +256,8 @@ const companyProfiles: Product[] = [
     },
   }),
   companyProfile({
-    key: "fnb2",
-    folder: "fnb2",
+    key: "fnb3",
+    folder: "fnb3",
     industry: { en: "Restaurant & Catering", id: "Restoran & Katering" },
     featured: false,
     concepts: {
@@ -507,6 +507,57 @@ const companyProfiles: Product[] = [
       id: "Hero mengajak hidup hijau dan sehat dengan tombol 'Gabung Sekarang' dan video, sementara tombol 'Donasi Sekarang' selalu ada di menu. Bagian misi beserta pernyataan dari pimpinan menjelaskan alasan organisasi berdiri, disusul tiga program utama seperti air bersih, energi terbarukan, dan perlindungan satwa. Ajakan 'Kenapa Anda Perlu Bergabung' dan counter dampak berisi jumlah kasus yang ditangani dan relawan di berbagai tempat mengubah kepedulian menjadi aksi, didukung bagian kesadaran yang menonjolkan urgensi masalah. Kartu proyek menampilkan dana yang sudah terkumpul dibandingkan targetnya, sehingga donatur bisa melihat progres dan menyalurkan bantuan ke program yang paling membutuhkan. Bagian berita terbaru membuat para pendukung tetap mengikuti kegiatan Anda. Cocok untuk yayasan lingkungan, LSM konservasi dan perlindungan satwa, gerakan hijau berbasis komunitas, serta program CSR yang perlu menggalang dana dan merekrut relawan.",
     },
   }),
+  companyProfile({
+    key: "penyedia-internet",
+    folder: "penyedia-internet",
+    industry: { en: "Internet Service Provider", id: "Penyedia Internet" },
+    concepts: {
+      en: ["Package & price comparison", "Speed & uptime promise", "Easy sign-up inquiry"],
+      id: ["Perbandingan paket & harga", "Janji kecepatan & uptime", "Pendaftaran mudah"],
+    },
+    short: {
+      en: "A fast, sales-focused website for internet service providers that compares packages and prices, highlights speed and reliability, and makes it easy for prospects to sign up.",
+      id: "Website yang cepat dan fokus berjualan untuk penyedia layanan internet yang membandingkan paket dan harga, menonjolkan kecepatan dan keandalan, serta memudahkan calon pelanggan untuk berlangganan.",
+    },
+    description: {
+      en: "The hero promises the best internet plan for every home with a 'View Plans' button, backed by three key promises: high speed, 99% uptime, and 24/7 support. An about section introduces the company, followed by six service cards covering home broadband, home Wi-Fi, mobile connection, network security, and TV set-top boxes. A pricing section compares three bundles, basic, business, and premium, with monthly prices side by side, so visitors can choose a package without having to ask first. Achievement counters for completed installations, awards, active customers, and good reviews, together with customer testimonials, build trust before people commit to a monthly subscription. A newsletter box keeps prospects informed about promotions, and a contact section with an inquiry form, address, phone, email, and opening hours turns interest into sign-ups. The footer links to the privacy policy, terms and conditions, and FAQ. Ideal for local ISPs, RT/RW Net operators, fiber internet resellers, and Wi-Fi installation services that want to sell packages online.",
+      id: "Hero menjanjikan paket internet terbaik untuk setiap rumah dengan tombol 'Lihat Paket', didukung tiga janji utama: kecepatan tinggi, uptime 99%, dan layanan 24/7. Bagian tentang memperkenalkan perusahaan, disusul enam kartu layanan yang mencakup internet rumah, Wi-Fi rumah, koneksi seluler, keamanan jaringan, dan TV set-top box. Bagian harga membandingkan tiga paket, yaitu basic, bisnis, dan premium, lengkap dengan harga bulanan yang berdampingan, sehingga pengunjung bisa memilih paket tanpa harus bertanya dulu. Counter pencapaian berisi jumlah pemasangan, penghargaan, pelanggan aktif, dan ulasan baik, ditambah testimoni pelanggan, membangun kepercayaan sebelum orang berlangganan bulanan. Kotak newsletter membuat calon pelanggan tetap mendapat info promo, dan bagian kontak berisi formulir pertanyaan, alamat, telepon, email, serta jam operasional mengubah minat menjadi pendaftaran. Footer menautkan kebijakan privasi, syarat dan ketentuan, serta FAQ. Cocok untuk ISP lokal, pengelola RT/RW Net, reseller internet fiber, dan jasa pemasangan Wi-Fi yang ingin menjual paket secara online.",
+    },
+  }),
+  companyProfile({
+    key: "kedai-kopi",
+    folder: "kedai-kopi",
+    industry: { en: "Coffee Shop", id: "Kedai Kopi" },
+    concepts: {
+      en: ["Menu by category", "Order online & cart", "Book a table"],
+      id: ["Menu per kategori", "Pesan online & keranjang", "Reservasi meja"],
+    },
+    short: {
+      en: "A warm, appetizing website for coffee shops and cafés that tells your story, shows the menu by category, and lets customers order online or book a table.",
+      id: "Website yang hangat dan menggugah selera untuk kedai kopi dan kafe yang menceritakan kisah Anda, menampilkan menu per kategori, dan memungkinkan pelanggan memesan online atau reservasi meja.",
+    },
+    description: {
+      en: "A three-slide hero with large coffee photos sells the experience at a glance: the best coffee tasting, great taste in a beautiful place, and drinks served hot and ready, each with 'Order Now' and 'View Menu' buttons. A strip right below shows your phone number, address, opening hours, and a 'Book a Table' prompt. 'Our Story' tells how your coffee shop began and highlights three promises: easy ordering, fast delivery, and quality coffee. The menu section is followed by counters for branches, awards, happy customers, and staff, then a 'Best Coffee Sellers' row with prices and 'Add to Cart' buttons. 'Our Products' groups the menu into main dishes, drinks, and desserts with tabs, so customers find what they want quickly. Customer testimonials, the latest blog posts, and a contact section complete the homepage. Separate pages for the full menu, services, gallery, blog, shop, product detail, cart, and checkout make the site ready to grow into an online ordering store. Ideal for coffee shops, cafés, roasteries, and coffee brands that sell bottled drinks or beans online.",
+      id: "Hero tiga slide dengan foto kopi berukuran besar langsung menjual pengalaman: cita rasa kopi terbaik, rasa nikmat di tempat yang nyaman, dan minuman yang tersaji hangat, masing-masing dengan tombol 'Pesan Sekarang' dan 'Lihat Menu'. Strip di bawahnya menampilkan nomor telepon, alamat, jam buka, dan ajakan 'Reservasi Meja'. Bagian 'Kisah Kami' menceritakan awal mula kedai Anda dan menonjolkan tiga janji: pesan mudah, antar cepat, dan kopi berkualitas. Bagian menu disusul counter jumlah cabang, penghargaan, pelanggan puas, dan staf, lalu deretan 'Kopi Terlaris' lengkap dengan harga dan tombol 'Tambah ke Keranjang'. Bagian 'Produk Kami' mengelompokkan menu menjadi makanan utama, minuman, dan pencuci mulut dengan tab, sehingga pelanggan cepat menemukan yang dicari. Testimoni pelanggan, artikel blog terbaru, dan bagian kontak melengkapi beranda. Halaman terpisah untuk menu lengkap, layanan, galeri, blog, toko, detail produk, keranjang, dan checkout membuat website siap dikembangkan menjadi toko pemesanan online. Cocok untuk kedai kopi, kafe, roastery, dan brand kopi yang menjual minuman botolan atau biji kopi secara online.",
+    },
+  }),
+  companyProfile({
+    key: "agensi-digital",
+    folder: "agensi-digital",
+    industry: { en: "Digital Agency", id: "Agensi Digital" },
+    concepts: {
+      en: ["Filterable portfolio", "Case studies", "Services & pricing"],
+      id: ["Portofolio dengan filter", "Studi kasus", "Layanan & harga"],
+    },
+    short: {
+      en: "A complete, modern website for digital and design agencies that showcases services, filterable work, case studies, and pricing to win new clients.",
+      id: "Website modern dan lengkap untuk agensi digital dan desain yang menampilkan layanan, portofolio dengan filter, studi kasus, dan harga untuk mendatangkan klien baru.",
+    },
+    description: {
+      en: "The hero positions you as a full-service digital company with a 'Learn More' button, followed by a 'What We Do' section with six services: UX research, brand identity, web development, business strategy, web design, and photography. Animated counters for happy customers, completed projects, and support cases, along with a video, show your track record at a glance. 'Latest Works' presents your portfolio with filters for branding, web templates, SEO, and digital marketing, so prospects can jump straight to the kind of work they need. Skill bars for web design, branding, and mobile apps, client testimonials, partner logos, and the latest blog posts strengthen your credibility, and a 'Let's Start Something New' contact section turns interest into inquiries. Beyond the homepage, the template includes pages for each marketing service (email marketing, SEO, social media marketing, lead generation), case studies, portfolio gallery and project details, team, pricing, FAQ, blog, and contact. Ideal for digital agencies, design studios, digital marketing and SEO agencies, software houses, and tech startups that sell professional services.",
+      id: "Hero memposisikan Anda sebagai perusahaan digital layanan lengkap dengan tombol 'Selengkapnya', disusul bagian 'Apa yang Kami Kerjakan' berisi enam layanan: riset UX, identitas brand, pengembangan web, strategi bisnis, desain web, dan fotografi. Counter animasi berisi jumlah pelanggan puas, proyek selesai, dan kasus dukungan, ditambah video, menunjukkan rekam jejak Anda sekilas. Bagian 'Karya Terbaru' menampilkan portofolio dengan filter branding, template web, SEO, dan digital marketing, sehingga calon klien bisa langsung melihat jenis pekerjaan yang mereka butuhkan. Bar keahlian untuk desain web, branding, dan aplikasi mobile, testimoni klien, logo mitra, serta artikel blog terbaru memperkuat kredibilitas, dan bagian kontak 'Mari Mulai Sesuatu yang Baru' mengubah minat menjadi permintaan penawaran. Selain beranda, template ini punya halaman untuk setiap layanan pemasaran (email marketing, SEO, social media marketing, lead generation), studi kasus, galeri dan detail proyek, tim, harga, FAQ, blog, dan kontak. Cocok untuk agensi digital, studio desain, agensi digital marketing dan SEO, software house, dan startup teknologi yang menjual jasa profesional.",
+    },
+  }),
 ];
 
 /* ------------------------------------------------------------------ */
@@ -587,16 +638,193 @@ const personalPages: Product[] = [
       id: "Semua isi ada dalam satu halaman dengan menu sederhana: Beranda, Tentang, Layanan, Portofolio, Testimoni, Blog, dan Kontak. Hero menyapa pengunjung dengan nama Anda dan menampilkan peran Anda, seperti web developer, web designer, creative designer, dan graphic designer. Bagian Tentang dengan foto dan tautan 'Unduh CV' menceritakan kisah Anda. Enam layanan, termasuk pengembangan web, desain responsif, desain kreatif, dukungan teknis, ide web, dan desain grafis, menjelaskan jasa apa saja yang bisa klien pesan. Portofolio bisa difilter per kategori, sehingga pengunjung cepat menemukan karya yang sesuai kebutuhannya. Testimoni klien, blog untuk berbagi tips dan kabar terbaru, serta bagian kontak dengan tombol 'Kirim Pesan' menutup halaman. Cocok untuk freelancer web developer, desainer grafis dan web, serta studio kreatif kecil yang ingin portofolio rapi dan berfokus pada layanan.",
     },
   }),
+  personalPage({
+    key: "profesional",
+    label: { en: "Professional", id: "Profesional" },
+    preview: "/templates/personal-page-profesional/index.html",
+    image: "/templates/image/personal-page-profesional.png",
+    concepts: {
+      en: ["Fixed sidebar", "Resume & skills", "Filterable portfolio"],
+      id: ["Sidebar tetap", "Resume & keahlian", "Portofolio dengan filter"],
+    },
+    short: {
+      en: "A complete one-page personal website with a fixed side menu, showing your profile, skills, resume, portfolio, and services in one place.",
+      id: "Website pribadi satu halaman yang lengkap dengan menu samping tetap, menampilkan profil, keahlian, resume, portofolio, dan layanan dalam satu tempat.",
+    },
+    description: {
+      en: "A fixed sidebar with your photo, name, and menu stays visible while visitors scroll, so every section is one click away: Home, About, Resume, Portfolio, Services, and Contact. The hero shows your name and role over a full-screen background image. The About section pairs your photo with personal details such as birthday, city, degree, email, and freelance availability, followed by achievement counters (clients, projects, support hours) and skill bars with percentages. The Resume section lays out a summary, education, and work experience as a timeline. The portfolio can be filtered by category, and each project links to its own detail page. Six services with detail pages, client testimonials, and a contact section with address, map, and message form close the page. Ideal for professionals, job seekers, and freelancers who want a single page that works as both a CV and a portfolio.",
+      id: "Sidebar tetap berisi foto, nama, dan menu selalu terlihat saat pengunjung menggulir, sehingga setiap bagian bisa dibuka dengan satu klik: Beranda, Tentang, Resume, Portofolio, Layanan, dan Kontak. Hero menampilkan nama dan peran Anda di atas gambar latar layar penuh. Bagian Tentang memadukan foto dengan data diri seperti tanggal lahir, kota, gelar, email, dan ketersediaan freelance, lalu dilanjutkan penghitung pencapaian (klien, proyek, jam dukungan) dan bar keahlian lengkap dengan persentasenya. Bagian Resume menyusun ringkasan, pendidikan, dan pengalaman kerja dalam bentuk timeline. Portofolio bisa difilter per kategori, dan setiap proyek punya halaman detail sendiri. Enam layanan dengan halaman detail, testimoni klien, serta bagian kontak berisi alamat, peta, dan formulir pesan menutup halaman. Cocok untuk profesional, pencari kerja, dan freelancer yang ingin satu halaman yang berfungsi sekaligus sebagai CV dan portofolio.",
+    },
+  }),
+  personalPage({
+    key: "multi-halaman",
+    label: { en: "Multi-Page", id: "Multi Halaman" },
+    preview: "/templates/personal-page-multi-halaman/index.html",
+    image: "/templates/image/personal-page-multi-halaman.png",
+    concepts: {
+      en: ["Separate pages", "Resume & skills", "Filterable portfolio"],
+      id: ["Halaman terpisah", "Resume & keahlian", "Portofolio dengan filter"],
+    },
+    short: {
+      en: "A personal website with a clean full-screen landing page and separate pages for your profile, resume, services, portfolio, and contact.",
+      id: "Website pribadi dengan beranda layar penuh yang bersih dan halaman terpisah untuk profil, resume, layanan, portofolio, dan kontak.",
+    },
+    description: {
+      en: "The home page makes a strong first impression with a full-screen background image, your name, a one-line introduction, and an 'About Me' button, while the rest of your content lives on its own pages in the top menu: About, Resume, Services, Portfolio, and Contact. The About page combines your photo and personal details (birthday, city, degree, email, freelance availability) with skill bars, achievement counters, and client testimonials. The Resume page presents a summary, education, and professional experience as a timeline. The Services page lists six services, and the Portfolio page shows nine works that can be filtered by category, each with its own detail page. The Contact page includes your address, phone, an embedded map, and a message form. Separate pages keep each topic focused and easy to share as a direct link, such as sending only your resume or portfolio to a client. Ideal for illustrators, designers, and professionals who have a lot to show and want each part to stand on its own.",
+      id: "Beranda memberi kesan pertama yang kuat lewat gambar latar layar penuh, nama Anda, satu kalimat perkenalan, dan tombol 'About Me', sementara konten lainnya punya halaman sendiri di menu atas: Tentang, Resume, Layanan, Portofolio, dan Kontak. Halaman Tentang memadukan foto dan data diri (tanggal lahir, kota, gelar, email, ketersediaan freelance) dengan bar keahlian, penghitung pencapaian, dan testimoni klien. Halaman Resume menyajikan ringkasan, pendidikan, dan pengalaman kerja dalam bentuk timeline. Halaman Layanan menampilkan enam layanan, dan halaman Portofolio menampilkan sembilan karya yang bisa difilter per kategori, masing-masing dengan halaman detail sendiri. Halaman Kontak berisi alamat, telepon, peta, dan formulir pesan. Halaman yang terpisah membuat setiap topik lebih fokus dan mudah dibagikan sebagai link langsung, misalnya hanya mengirim resume atau portofolio ke klien. Cocok untuk ilustrator, desainer, dan profesional yang punya banyak hal untuk ditampilkan dan ingin setiap bagiannya berdiri sendiri.",
+    },
+  }),
+  personalPage({
+    key: "advokat",
+    label: { en: "Lawyer", id: "Advokat" },
+    preview: "/templates/personal-page-advokat/index.html",
+    image: "/templates/image/personal-page-advokat.png",
+    concepts: {
+      en: ["Practice areas", "Story & values", "Consultation contact"],
+      id: ["Bidang praktik", "Kisah & nilai", "Kontak konsultasi"],
+    },
+    short: {
+      en: "A personal website for independent lawyers and legal consultants that introduces you, your practice areas, and the values behind your work, with an easy way for clients to get in touch.",
+      id: "Website pribadi untuk advokat dan konsultan hukum perorangan yang memperkenalkan diri Anda, bidang praktik, dan nilai yang Anda pegang, lengkap dengan cara mudah bagi klien untuk menghubungi Anda.",
+    },
+    description: {
+      en: "A hero carousel opens with a direct personal introduction, your name and your legal specialty, followed by a 'Read More' button. The About section pairs your photo with a short profile, and the Practice Areas section lists the cases you handle so potential clients immediately know whether you are the right lawyer for them. A 'Story & History' and 'Values & Philosophy' section tells how your practice began and the principles you hold, building the trust that matters most in legal services. A contact section and a footer with your address, phone number, email, newsletter signup, and social media links make it easy to reach out. The menu also includes separate About, Practice Areas, Blog, and Contact pages, so you can share legal articles and explain each area in more detail. Ideal for advocates, legal consultants, notaries, and other professionals whose clients choose them based on credibility.",
+      id: "Carousel hero langsung memperkenalkan Anda secara personal, lengkap dengan nama dan keahlian hukum Anda, disertai tombol 'Read More'. Bagian Tentang memadukan foto dengan profil singkat, dan bagian Bidang Praktik menampilkan jenis perkara yang Anda tangani, sehingga calon klien langsung tahu apakah Anda advokat yang tepat untuk mereka. Bagian 'Story & History' dan 'Values & Philosophy' menceritakan awal praktik Anda dan prinsip yang Anda pegang, membangun kepercayaan yang paling penting dalam jasa hukum. Bagian kontak serta footer berisi alamat, nomor telepon, email, pendaftaran newsletter, dan tautan media sosial memudahkan klien menghubungi Anda. Menu juga berisi halaman Tentang, Bidang Praktik, Blog, dan Kontak yang terpisah, sehingga Anda bisa membagikan artikel hukum dan menjelaskan setiap bidang dengan lebih rinci. Cocok untuk advokat, konsultan hukum, notaris, dan profesional lain yang dipilih klien karena kredibilitasnya.",
+    },
+  }),
 ];
 
 /* ------------------------------------------------------------------ */
 /* APLIKASI BISNIS                                                     */
 /* ------------------------------------------------------------------ */
 
+const apps: Product[] = [
+{
+    slug: "kasir1",
+    group: "app",
+    name: { en: "Cashier App", id: "Aplikasi Kasir" },
+    preview: "/templates/kasir1/index.html",
+    image: "/templates/image/kasir1.png",
+    concepts: {
+      en: ["Small shop", "Café", "Kiosk", "Laundry"],
+      id: ["Warung", "Kafe", "Kedai", "Laundry"],
+    },
+    short: {
+      en: "A simple cashier app for small businesses: tap items to add them to the cart, apply discounts, calculate change, print receipts, and recap sales by date.",
+      id: "Aplikasi kasir sederhana untuk usaha kecil: klik barang untuk masuk keranjang, beri diskon, hitung kembalian, cetak struk, dan rekap penjualan per tanggal.",
+    },
+    description: {
+      en: "The cashier screen shows your items as cards with price and remaining stock. Tap an item to add it to the cart, adjust quantities, and apply a discount in rupiah or percent. The app calculates the total and change automatically, and saving a transaction prints a receipt right away. The Products page lets you add new items with a name, price, and stock quantity, and stock decreases with every sale. The Sales Recap page filters transactions by date (dd/mm/yyyy), shows the number of transactions, total discounts, and revenue, and can be printed or saved as a PDF. Any receipt can also be reprinted from the recap. The live demo resets when the page reloads; the real version is built with Laravel, Next.js, or .NET with a database, user logins, and reports tailored to your business.",
+      id: "Layar kasir menampilkan barang dalam bentuk kartu lengkap dengan harga dan sisa stok. Klik barang untuk memasukkannya ke keranjang, ubah jumlahnya, lalu beri diskon dalam rupiah atau persen. Aplikasi menghitung total dan kembalian secara otomatis, dan struk langsung tercetak saat transaksi disimpan. Halaman Data Barang dipakai untuk menambah barang baru berisi nama, harga, dan jumlah stok, dan stok berkurang setiap kali ada penjualan. Halaman Rekap Penjualan memfilter transaksi berdasarkan tanggal (dd/mm/yyyy), menampilkan jumlah transaksi, total diskon, dan pendapatan, serta bisa dicetak atau disimpan sebagai PDF. Struk setiap transaksi juga bisa dicetak ulang dari rekap. Demo ini kembali ke data awal saat halaman dimuat ulang; versi aslinya dibangun dengan Laravel, Next.js, atau .NET, lengkap dengan database, login pengguna, dan laporan yang disesuaikan dengan usaha Anda.",
+    },
+    features: {
+      en: ["Cart & automatic change", "Discount in Rp or %", "Receipt printing", "Sales recap by date + PDF", "Product & stock input"],
+      id: ["Keranjang & kembalian otomatis", "Diskon Rp atau %", "Cetak struk", "Rekap per tanggal + PDF", "Input barang & stok"],
+    },
+    tech: ["Laravel", "Next.js", ".NET"],
+  },
+{
+    slug: "pos",
+    group: "app",
+    name: { en: "POS System", id: "Sistem POS" },
+    preview: "/templates/pos/index.html",
+    image: "/templates/image/pos.png",
+    concepts: {
+      en: ["Members", "Cashier shifts", "Cash flow & profit/loss"],
+      id: ["Member", "Shift kasir", "Arus kas & laba rugi"],
+    },
+    short: {
+      en: "A complete point-of-sale system: transactions with optional members, cashier shifts, stock, sales recap, and cash flow and profit & loss reports.",
+      id: "Sistem point of sale lengkap: transaksi dengan member opsional, shift kasir, stok, rekap penjualan, serta laporan arus kas dan laba rugi.",
+    },
+    description: {
+      en: "Everything in the Cashier App, plus the tools a growing store needs. On the transaction screen the on-duty cashier is selected automatically from the shift schedule, and an optional member can be searched by name, code, or phone number, so every receipt records who served and who bought. Products are added in two steps, name and price first and stock afterwards. The sales recap shows the cashier and member for every transaction and can be filtered by date and printed as a PDF. A Reports menu contains a cash flow statement (direct method) and a profit & loss statement, both printable. The Employees page lists cashiers with their shift, working hours, working days, and today's status, and the Members page lists customers with a detail panel for personal data and purchase history. The live demo uses sample data that resets on reload; the real system is built with Laravel, Next.js, or .NET with a database, multi-outlet support, and reports generated from your actual transactions.",
+      id: "Semua fitur Aplikasi Kasir, ditambah alat yang dibutuhkan toko yang sedang berkembang. Di layar transaksi, kasir yang bertugas dipilih otomatis dari jadwal shift, dan member opsional bisa dicari berdasarkan nama, kode, atau nomor HP, sehingga setiap struk mencatat siapa yang melayani dan siapa yang membeli. Barang ditambahkan dalam dua langkah, nama dan harga dulu lalu stoknya. Rekap penjualan menampilkan kasir dan member di setiap transaksi, bisa difilter per tanggal, dan dicetak ke PDF. Menu Laporan berisi laporan arus kas (metode langsung) dan laporan laba rugi yang bisa dicetak. Halaman Karyawan menampilkan kasir beserta shift, jam kerja, hari kerja, dan status hari ini, sementara halaman Member menampilkan daftar pelanggan dengan panel detail berisi data diri dan riwayat belanja. Demo ini memakai data contoh yang kembali ke awal saat halaman dimuat ulang; sistem aslinya dibangun dengan Laravel, Next.js, atau .NET, lengkap dengan database, dukungan banyak outlet, dan laporan yang disusun dari transaksi nyata.",
+    },
+    features: {
+      en: ["Searchable optional member", "Cashier on duty by shift", "Two-step product & stock input", "Sales recap + PDF", "Cash flow & profit/loss reports", "Employee shifts", "Member list & detail"],
+      id: ["Member opsional dengan pencarian", "Kasir bertugas sesuai shift", "Input barang & stok dua langkah", "Rekap penjualan + PDF", "Laporan arus kas & laba rugi", "Shift karyawan", "Daftar & detail member"],
+    },
+    tech: ["Laravel", "Next.js", ".NET"],
+  },
+  {
+      slug: "presensi1",
+      group: "app",
+      name: { en: "Attendance App", id: "Aplikasi Presensi" },
+      preview: "/templates/presensi1/index.html",
+      image: "/templates/image/presensi1.png",
+      concepts: {
+        en: ["Manager & employee roles", "On time, late, absent", "Attendance allowance"],
+        id: ["Role manager & karyawan", "Hadir, telat, tidak hadir", "Uang kehadiran"],
+      },
+      short: {
+        en: "An employee attendance app with separate views for managers and employees, automatic on-time, late, and absent status, and attendance allowance calculated for every person.",
+        id: "Aplikasi presensi karyawan dengan tampilan terpisah untuk manager dan karyawan, status hadir, telat, dan tidak hadir otomatis, serta uang kehadiran yang dihitung untuk setiap orang.",
+      },
+      description: {
+        en: "Switch between roles at the top of the page to see how each user experiences the app. Every employee gets a personal dashboard with counts for on-time, late, and absent days, their attendance history, and an attendance allowance calculated from on-time days. Status is set automatically from check-in time: on time until 08:15, late until 11:00, and absent after that. The manager has their own dashboard plus an Employee Recap that shows each employee's daily status, total allowance per employee, and the grand total for all employees, ready to print as a PDF for payroll. This blueprint shows the screens for each role; the real app can record attendance with fingerprint machines, face recognition from a phone, QR or barcode scanning, or GPS, and is built with Laravel, Next.js, or .NET around your company's rules for shifts, leave, and overtime.",
+        id: "Ganti role di bagian atas halaman untuk melihat tampilan aplikasi dari sisi setiap pengguna. Setiap karyawan punya dashboard pribadi berisi jumlah hadir, telat, dan tidak hadir, riwayat kehadiran, serta uang kehadiran yang dihitung dari jumlah hadir tepat waktu. Status ditentukan otomatis dari jam absen: hadir sampai 08.15, telat sampai 11.00, dan tidak hadir setelahnya. Manager punya dashboard sendiri ditambah Rekap Karyawan yang menampilkan status harian setiap karyawan, total uang kehadiran per karyawan, dan total keseluruhan, siap dicetak ke PDF untuk penggajian. Blueprint ini menampilkan layar untuk setiap role; aplikasi aslinya bisa mencatat kehadiran lewat mesin fingerprint, scan wajah dari ponsel, scan QR atau barcode, maupun GPS, dan dibangun dengan Laravel, Next.js, atau .NET sesuai aturan shift, cuti, dan lembur di perusahaan Anda.",
+      },
+      features: {
+        en: ["Manager & employee roles", "Automatic attendance status", "Attendance allowance per person", "Employee recap + PDF", "Check-in simulation"],
+        id: ["Role manager & karyawan", "Status kehadiran otomatis", "Uang kehadiran per orang", "Rekap karyawan + PDF", "Simulasi absen masuk"],
+      },
+      tech: ["Laravel", "Next.js", ".NET"],
+    },
+  {
+    slug: "crm",
+    group: "app",
+    name: { en: "CRM", id: "CRM" },
+    preview: "/templates/crm/index.html",
+    image: "/templates/image/crm.png",
+    concepts: {
+      en: ["Leads", "Sales pipeline", "Follow-up", "Customer support"],
+      id: ["Prospek", "Pipeline penjualan", "Follow-up", "Layanan pelanggan"],
+    },
+    short: {
+      en: "Manage leads and customers in one place, see every interaction, get follow-up reminders, send promotions, and handle complaints.",
+      id: "Kelola prospek dan pelanggan dalam satu tempat, lihat setiap interaksi, dapatkan pengingat follow-up, kirim promosi, dan tangani keluhan.",
+    },
+    description: {
+      en: "The Customers page lists every lead and customer with their pipeline status and latest interaction. The Detail button opens a full profile with an interaction timeline: messaged on WhatsApp, called, agreed to meet, offer sent, deal closed. New activities can be logged right there. The Reminders page shows follow-up tasks as cards, such as calling a customer or sending an offer, with overdue and due-today tasks highlighted. The Marketing page lets you write a promotion with automatic personalization ({name}, {company}), preview it, and send it to all customers or a selected segment. Every message sent is recorded in each customer's history. The Complaint Tickets page lists customer complaints by priority along with the customer's contact, so the team can reach out directly and update the ticket status. This live demo uses sample data and resets when the page reloads. The CRM is built to fit your business: pipeline stages, communication channels, reminder types, complaint categories, sales team access, and reports are tailored and can be integrated with the systems you already use, built with Laravel, Next.js, or .NET.",
+      id: "Halaman Data Pelanggan menampilkan semua prospek dan pelanggan beserta status pipeline dan interaksi terakhirnya. Tombol Detail membuka profil lengkap dengan riwayat interaksi: sudah di-WhatsApp, sudah ditelepon, setuju ingin bertemu, penawaran dikirim, hingga deal. Aktivitas baru bisa langsung dicatat dari sana. Halaman Pengingat menampilkan tugas follow-up dalam bentuk kartu, seperti menelepon pelanggan atau mengirim penawaran, dengan penanda untuk tugas yang terlambat dan jatuh tempo hari ini. Halaman Marketing dipakai untuk membuat promosi dengan personalisasi otomatis ({nama}, {perusahaan}), melihat pratinjaunya, lalu mengirimnya ke semua pelanggan atau segmen tertentu. Setiap pesan yang terkirim tercatat di riwayat masing-masing pelanggan. Halaman Tiket Keluhan menampilkan keluhan pelanggan berdasarkan prioritas lengkap dengan kontak pelanggannya, sehingga tim bisa langsung menghubungi dan memperbarui status tiket. Demo ini memakai data contoh dan kembali ke awal saat halaman dimuat ulang. Aplikasi CRM mengikuti kebutuhan bisnis Anda: tahapan pipeline, kanal komunikasi, jenis pengingat, kategori keluhan, hak akses tim sales, dan laporan disesuaikan serta bisa diintegrasikan dengan sistem yang sudah Anda pakai, dibangun dengan Laravel, Next.js, atau .NET.",
+    },
+    features: {
+      en: ["Customer data & interaction history", "Follow-up reminders", "Promotion broadcast", "Complaint tickets", "Tailored to your business"],
+      id: ["Data pelanggan & riwayat interaksi", "Pengingat follow-up", "Kirim promosi massal", "Tiket keluhan", "Mengikuti kebutuhan bisnis Anda"],
+    },
+    tech: ["Laravel", "Next.js", ".NET"],
+  },
+  {
+    slug: "erp",
+    group: "app",
+    name: { en: "ERP", id: "ERP" },
+    preview: "/templates/erp/index.html",
+    image: "/templates/image/erp.png",
+    concepts: {
+      en: ["Finance", "HR", "Attendance", "Integrated modules"],
+      id: ["Keuangan", "SDM", "Presensi", "Modul terintegrasi"],
+    },
+    short: {
+      en: "One connected system for finance and HR: cash flow and profit/loss reports, employee data, daily attendance, and attendance recaps.",
+      id: "Satu sistem terhubung untuk keuangan dan SDM: laporan arus kas dan laba rugi, data karyawan, presensi harian, dan rekap kehadiran.",
+    },
+    description: {
+      en: "ERP is highly specific, unique, and broad software. Every company has different business processes, organizational structures, and rules, so an ERP needs a requirements analysis and a custom-designed architecture. This blueprint shows only a few features. The Dashboard summarizes revenue, net profit, closing cash balance, and today's attendance. The Finance module contains a cash flow statement (direct method) and a profit and loss statement, both printable as PDF. The HR module lists employees with their position, shift, and base salary; records daily attendance with automatic status (present, late, absent) based on each shift; and produces a monthly attendance recap with attendance allowances and a daily status grid, printable as PDF. The modules are connected: every check-in changes the attendance allowance, which flows straight into operating expenses in the profit and loss statement and payments in the cash flow statement. The live demo uses sample data and resets when the page reloads. Other modules such as purchasing, inventory, production, payroll, and accounting are built according to your business analysis with Laravel, Next.js, or .NET.",
+      id: "ERP adalah aplikasi yang sangat spesifik, unik, dan luas. Setiap perusahaan punya alur bisnis, struktur organisasi, dan aturan yang berbeda, sehingga ERP membutuhkan analisa kebutuhan dan arsitektur yang dirancang khusus. Blueprint ini hanya menampilkan beberapa fitur. Dashboard merangkum pendapatan, laba bersih, saldo kas akhir, dan kehadiran hari ini. Modul Keuangan berisi laporan arus kas (metode langsung) dan laporan laba rugi yang bisa dicetak ke PDF. Modul SDM menampilkan data karyawan beserta jabatan, shift, dan gaji pokok; mencatat presensi harian dengan status otomatis (hadir, telat, tidak hadir) sesuai shift masing-masing; dan menyusun rekap kehadiran bulanan lengkap dengan tunjangan kehadiran dan status harian, yang juga bisa dicetak ke PDF. Modul-modulnya saling terhubung: setiap absen mengubah tunjangan kehadiran, dan angka itu langsung masuk ke beban operasional di laba rugi serta pembayaran di arus kas. Demo ini memakai data contoh dan kembali ke awal saat halaman dimuat ulang. Modul lain seperti pembelian, inventori, produksi, penggajian, dan akuntansi dibangun sesuai hasil analisa bisnis Anda dengan Laravel, Next.js, atau .NET.",
+    },
+    features: {
+      en: ["Cash flow & profit/loss + PDF", "Employee data & shifts", "Daily attendance with automatic status", "Attendance recap & allowance + PDF", "Connected modules", "Custom architecture per business"],
+      id: ["Arus kas & laba rugi + PDF", "Data karyawan & shift", "Presensi harian dengan status otomatis", "Rekap kehadiran & tunjangan + PDF", "Modul saling terhubung", "Arsitektur custom per bisnis"],
+    },
+    tech: ["Laravel", "Next.js", ".NET"],
+  },
+];
 
 export const products: Product[] = [
   ...companyProfiles,
   ...personalPages,
+  ...apps.map((p) => ({ ...p, featured: true })),
 ];
 
 // Untuk halaman utama: satu template per bidang usaha dulu, baru personal page dan aplikasi
@@ -607,8 +835,9 @@ export const getProduct = (slug: string) => products.find((p) => p.slug === slug
 export const productsCopy = {
   en: {
     eyebrow: "Products",
-    title: "Featured products",
-    subtitle: "Websites and systems I can build for your business.",
+    title: "Ready-made, made yours",
+    subtitle:
+      "Pick an example that fits your needs, and I'll tailor the content, design, and features to your business.",
     seeAll: "See all products",
     groups: {
       all: "All",
@@ -620,7 +849,7 @@ export const productsCopy = {
     preview: "Preview",
     livePreview: "Live preview",
     openNewTab: "Open in new tab",
-    previewNote: "Template preview. Content, colors, and logo will be customized for your business.",
+    previewNote: "This is an example. Content, colors, logo, and features will be tailored to your business.",
     back: "Back to products",
     concepts: "Concepts",
     features: "Features",
@@ -631,8 +860,9 @@ export const productsCopy = {
   },
   id: {
     eyebrow: "Produk",
-    title: "Produk unggulan",
-    subtitle: "Website dan sistem yang bisa saya buat untuk usaha Anda.",
+    title: "Siap pakai, sesuai usaha Anda",
+    subtitle:
+      "Pilih contoh yang paling cocok, lalu isi, tampilan, dan fiturnya saya sesuaikan dengan bisnis Anda.",
     seeAll: "Selengkapnya",
     groups: {
       all: "Semua",
@@ -642,9 +872,9 @@ export const productsCopy = {
     },
     detail: "Detail",
     preview: "Preview",
-    livePreview: "Lihat template",
+    livePreview: "Lihat contoh",
     openNewTab: "Buka di tab baru",
-    previewNote: "Pratinjau template. Isi, warna, dan logo akan disesuaikan dengan usaha Anda.",
+    previewNote: "Ini contoh tampilan. Isi, warna, logo, dan fitur akan disesuaikan dengan usaha Anda.",
     back: "Kembali ke produk",
     concepts: "Konsep",
     features: "Fitur",

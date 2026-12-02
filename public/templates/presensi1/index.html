@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HadirKu — Demo Aplikasi Presensi</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --card: #ffffff;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #0f766e;
+    --accent-dark: #115e59;
+    --accent-soft: #ccfbf1;
+    --sidebar: #18181b;
+    --ok: #15803d;   --ok-soft: #dcfce7;
+    --warn: #b45309; --warn-soft: #fef3c7;
+    --bad: #dc2626;  --bad-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input { font: inherit; color: inherit; }
+
+  /* ---------- Top bar: pilih role ---------- */
+  .topbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; padding: 10px 20px; }
+  .brand { font-weight: 700; font-size: 19px; white-space: nowrap; }
+  .brand span { color: var(--accent); }
+  .roles { display: flex; gap: 6px; overflow-x: auto; }
+  .roles button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .roles button .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .roles button small { color: var(--muted); }
+  .roles button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .roles button.active small { color: #ccfbf1; }
+  .roles button.active .av { box-shadow: 0 0 0 2px #fff; }
+  .topbar .hint { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+  /* ---------- Layout ---------- */
+  .app { display: flex; min-height: calc(100vh - 57px); }
+  .sidebar { width: 210px; flex-shrink: 0; background: var(--sidebar); color: #e4e4e7; padding: 18px 12px; display: flex; flex-direction: column; }
+  .sidebar .who { padding: 0 10px 16px; border-bottom: 1px solid #27272a; margin-bottom: 12px; }
+  .sidebar .who b { display: block; color: #fff; font-size: 15px; }
+  .sidebar .who span { font-size: 12px; color: #a1a1aa; }
+  .menu button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #a1a1aa; cursor: pointer; margin-bottom: 4px; text-align: left; }
+  .menu button:hover { background: #27272a; color: #fff; }
+  .menu button.active { background: #27272a; color: #fff; box-shadow: inset 3px 0 0 #2dd4bf; }
+  .menu svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar .note { margin-top: auto; font-size: 12px; line-height: 1.5; color: #a1a1aa; background: #27272a; padding: 10px 12px; border-radius: 8px; }
+  main { flex: 1; min-width: 0; padding: 24px; }
+
+  /* ---------- Common ---------- */
+  .blueprint { display: flex; gap: 12px; background: #ecfeff; border: 1px solid #a5f3fc; color: #155e75; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; line-height: 1.5; }
+  .blueprint svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
+  .blueprint b { color: #164e63; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .stat .foot { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat.money { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stat.money .label, .stat.money .foot { color: #ccfbf1; }
+  .grid-2 > *, .stats > * { min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; }
+  .btn:hover { background: #fafafa; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { background: #d4d4d8; border-color: #d4d4d8; cursor: not-allowed; }
+  .input { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+
+  /* ---------- Absen hari ini ---------- */
+  .checkin .clock { font-size: 34px; font-weight: 700; letter-spacing: .02em; margin: 6px 0 2px; }
+  .checkin .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+  .checkin .row .input { width: 90px; text-align: center; font-size: 16px; letter-spacing: .05em; }
+  .checkin .result { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #fafafa; border: 1px dashed var(--line); }
+  .rules { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .rules b { color: var(--text); }
+
+  /* ---------- Tabel & status ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; }
+  td.num, th.num { text-align: right; }
+  td.c, th.c { text-align: center; }
+  tfoot td { font-weight: 700; background: #fafafa; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .b-hadir { background: var(--ok-soft); color: var(--ok); }
+  .b-telat { background: var(--warn-soft); color: var(--warn); }
+  .b-absen { background: var(--bad-soft); color: var(--bad); }
+  .dot { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .topbar { flex-wrap: wrap; padding: 10px 12px; }
+    .topbar .hint { display: none; }
+    .roles { width: 100%; }
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 8px; overflow-x: auto; }
+    .sidebar .who, .sidebar .note { display: none; }
+    .menu { display: flex; gap: 4px; }
+    .menu button { margin: 0; white-space: nowrap; }
+    main { padding: 16px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat .value { font-size: 20px; }
+  }
+
+  /* ---------- Print rekap ---------- */
+  #print-area { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: #fff; }
+    .topbar, .app, .toast { display: none !important; }
+    #print-area { display: block; font-size: 12px; }
+    #print-area h2 { font-size: 18px; margin-bottom: 4px; }
+    #print-area table { margin-top: 12px; }
+    #print-area th, #print-area td { border: 1px solid #d4d4d8; padding: 6px 8px; color: #000; text-transform: none; letter-spacing: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Hadir<span>Ku</span></div>
+  <nav class="roles" id="roles"></nav>
+  <div class="hint">Pilih role untuk melihat tampilannya</div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="who" id="who"></div>
+    <nav class="menu" id="menu"></nav>
+    <div class="note">Mode demo: data kembali ke awal saat halaman dimuat ulang.</div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ================= ATURAN ================= */
+  const ON_TIME_LIMIT = 8 * 60 + 15; // ≤ 08.15 = Hadir
+  const ABSENT_LIMIT = 11 * 60;      // > 11.00 = Tidak hadir
+  // Uang kehadiran dihitung dari jumlah status "Hadir" (tepat waktu)
+
+  /* ================= DATA DEMO ================= */
+  const users = [
+    { id: "manager", name: "Manager", role: "Manager", rate: 80000, color: "#0f766e" },
+    { id: "adi", name: "Adi", role: "Karyawan", rate: 50000, color: "#2563eb" },
+    { id: "ada", name: "Ada", role: "Karyawan", rate: 50000, color: "#c026d3" },
+    { id: "adia", name: "Adia", role: "Karyawan", rate: 50000, color: "#ea580c" },
+  ];
+  const employees = users.filter((u) => u.role === "Karyawan");
+
+  // Jam absen 5 hari kerja terakhir (null = tidak absen)
+  const seedTimes = {
+    manager: ["07:52", "08:03", "08:27", "08:10", "07:58"], // 4 hadir, 1 telat
+    adi:     ["08:05", "08:31", "07:59", "08:44", "08:12"], // 3 hadir, 2 telat
+    ada:     ["08:14", "09:05", "08:35", null,    "08:08"], // 2 hadir, 2 telat, 1 tidak hadir
+    adia:    ["08:40", "08:11", "07:57", "07:55", "08:06"], // 4 hadir, 1 telat
+  };
+
+  const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtDate = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const fmtTime = (d) => `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+  const rupiah = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+  const $ = (id) => document.getElementById(id);
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+
+  // 5 hari kerja (Senin–Jumat) sebelum hari ini, urut dari yang terlama
+  const workdays = (() => {
+    const list = [];
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    while (list.length < 5) {
+      d.setDate(d.getDate() - 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6) list.unshift(new Date(d));
+    }
+    return list;
+  })();
+
+  function statusOf(minutes) {
+    if (minutes == null || minutes > ABSENT_LIMIT) return "absen";
+    return minutes <= ON_TIME_LIMIT ? "hadir" : "telat";
+  }
+  const toMinutes = (hhmm) => {
+    if (!hhmm) return null;
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+
+  // attendance[userId] = [{ date, time: "08.05" | null, status }]
+  const attendance = {};
+  users.forEach((u) => {
+    attendance[u.id] = workdays.map((date, i) => {
+      const hhmm = seedTimes[u.id][i];
+      const min = toMinutes(hhmm);
+      return { date, time: hhmm ? hhmm.replace(":", ".") : null, status: statusOf(min) };
+    });
+  });
+
+  const STATUS = {
+    hadir: { label: "Hadir", cls: "b-hadir", short: "H" },
+    telat: { label: "Telat", cls: "b-telat", short: "T" },
+    absen: { label: "Tidak hadir", cls: "b-absen", short: "A" },
+  };
+  const badge = (s) => `<span class="badge ${STATUS[s].cls}">${STATUS[s].label}</span>`;
+
+  function summary(userId) {
+    const u = users.find((x) => x.id === userId);
+    const rec = attendance[userId];
+    const count = (s) => rec.filter((r) => r.status === s).length;
+    const hadir = count("hadir");
+    return { user: u, days: rec.length, hadir, telat: count("telat"), absen: count("absen"), money: hadir * u.rate };
+  }
+
+  /* ================= STATE & NAV ================= */
+  let currentUser = "manager";
+  let currentView = "dashboard";
+
+  const ICONS = {
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
+    rekap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+  };
+
+  function renderRoles() {
+    $("roles").innerHTML = users.map((u) => `
+      <button class="${u.id === currentUser ? "active" : ""}" data-user="${u.id}">
+        <span class="av" style="background:${u.color};color:#fff">${u.name.charAt(0)}</span>
+        ${u.name} <small>${u.role === "Manager" ? "" : "(Karyawan)"}</small>
+      </button>`).join("");
+  }
+  $("roles").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    currentUser = b.dataset.user;
+    currentView = "dashboard";
+    render();
+  });
+
+  function renderSidebar() {
+    const u = users.find((x) => x.id === currentUser);
+    $("who").innerHTML = `<b>${u.name}</b><span>${u.role}</span>`;
+    const items = [["dashboard", "Dashboard"]];
+    if (u.role === "Manager") items.push(["rekap", "Rekap Karyawan"]);
+    $("menu").innerHTML = items.map(([id, label]) => `
+      <button class="${id === currentView ? "active" : ""}" data-view="${id}">${ICONS[id]}${label}</button>`).join("");
+  }
+  $("menu").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    currentView = b.dataset.view;
+    render();
+  });
+
+  const blueprintNote = `
+    <div class="blueprint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div><b>Ini blueprint aplikasi presensi.</b> Halaman ini hanya contoh tampilan untuk setiap role.
+      Pada aplikasi asli, absen bisa memakai mesin fingerprint, scan wajah dari ponsel, scan barcode/QR code, atau GPS,
+      dan aplikasi dibangun sesuai kebutuhan bisnis Anda.</div>
+    </div>`;
+
+  /* ================= DASHBOARD (semua role) ================= */
+  function renderDashboard() {
+    const s = summary(currentUser);
+    const u = s.user;
+    const today = new Date();
+    const todayRec = attendance[u.id].find((r) => sameDay(r.date, today));
+
+    const rows = [...attendance[u.id]].reverse().map((r) => `
+      <tr>
+        <td>${DAYS[r.date.getDay()]}</td>
+        <td>${fmtDate(r.date)}</td>
+        <td>${r.time ?? "-"}</td>
+        <td>${badge(r.status)}</td>
+        <td class="num">${r.status === "hadir" ? rupiah(u.rate) : "-"}</td>
+      </tr>`).join("");
+
+    $("main").innerHTML = `
+      ${blueprintNote}
+      <div class="page-head">
+        <div>
+          <h1>Halo, ${u.name}</h1>
+          <p class="sub">Dashboard kehadiran ${u.role === "Manager" ? "manager" : "karyawan"} · ${s.days} hari kerja tercatat</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><div class="label">Hadir</div><div class="value" style="color:var(--ok)">${s.hadir}</div><div class="foot">absen ≤ 08.15</div></div>
+        <div class="card stat"><div class="label">Telat</div><div class="value" style="color:var(--warn)">${s.telat}</div><div class="foot">08.16 – 11.00</div></div>
+        <div class="card stat"><div class="label">Tidak hadir</div><div class="value" style="color:var(--bad)">${s.absen}</div><div class="foot">tidak absen sampai 11.00</div></div>
+        <div class="card stat money"><div class="label">Uang kehadiran</div><div class="value">${rupiah(s.money)}</div><div class="foot">${s.hadir} hadir × ${rupiah(u.rate)}</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card checkin">
+          <h2>Absen Hari Ini</h2>
+          <div class="muted">${DAYS[today.getDay()]}, ${fmtDate(today)}</div>
+          <div class="clock" id="live-clock">${fmtTime(today)}</div>
+          ${todayRec
+            ? `<div class="result">Sudah absen pukul <b>${todayRec.time ?? "-"}</b> · ${badge(todayRec.status)}</div>`
+            : `<div class="row">
+                 <input class="input" id="sim-time" inputmode="numeric" maxlength="5" placeholder="08.00" value="${fmtTime(today)}" aria-label="Jam absen (hh.mm)" />
+                 <button class="btn btn-primary" id="btn-checkin">Absen Masuk</button>
+               </div>
+               <div class="muted" style="font-size:12px;margin-top:6px">Format 24 jam (hh.mm). Ubah jam untuk mensimulasikan absen di jam lain.</div>`}
+          <div class="rules">
+            <b>Aturan status</b><br>
+            Absen sampai 08.15 → <b style="color:var(--ok)">Hadir</b><br>
+            Absen 08.16 – 11.00 → <b style="color:var(--warn)">Telat</b><br>
+            Belum absen sampai 11.00 → <b style="color:var(--bad)">Tidak hadir</b><br>
+            Uang kehadiran = jumlah Hadir × ${rupiah(u.rate)}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Riwayat Kehadiran</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hari</th><th>Tanggal</th><th>Jam Masuk</th><th>Status</th><th class="num">Uang Kehadiran</th></tr></thead>
+              <tbody>${rows}</tbody>
+              <tfoot><tr><td colspan="4">Total</td><td class="num">${rupiah(s.money)}</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>`;
+
+    const btn = $("btn-checkin");
+    if (btn) {
+      btn.addEventListener("click", () => checkIn(u));
+      $("sim-time").addEventListener("input", (e) => {
+        const d = e.target.value.replace(/\D/g, "").slice(0, 4);
+        e.target.value = d.length > 2 ? `${d.slice(0, 2)}.${d.slice(2)}` : d;
+      });
+    }
+  }
+
+  function checkIn(u) {
+    const m = /^(\d{2})\.(\d{2})$/.exec($("sim-time").value);
+    if (!m || +m[1] > 23 || +m[2] > 59) return toast("Jam tidak valid. Gunakan format 24 jam, contoh 08.05");
+    const val = `${m[1]}:${m[2]}`;
+    const min = toMinutes(val);
+    const status = statusOf(min);
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    attendance[u.id].push({ date, time: status === "absen" ? null : val.replace(":", "."), status });
+    toast(status === "absen"
+      ? "Lewat 11.00: absen ditolak, tercatat Tidak hadir"
+      : `Absen pukul ${val.replace(":", ".")} tercatat ${STATUS[status].label}`);
+    render();
+  }
+
+  /* ================= REKAP (manager) ================= */
+  function allDates() {
+    const set = new Map();
+    employees.forEach((e) => attendance[e.id].forEach((r) => set.set(r.date.toDateString(), r.date)));
+    return [...set.values()].sort((a, b) => a - b);
+  }
+
+  function rekapTable(forPrint = false) {
+    const dates = allDates();
+    let grand = 0, gH = 0, gT = 0, gA = 0;
+    const rows = employees.map((e) => {
+      const s = summary(e.id);
+      grand += s.money; gH += s.hadir; gT += s.telat; gA += s.absen;
+      const cells = dates.map((d) => {
+        const r = attendance[e.id].find((x) => sameDay(x.date, d));
+        if (!r) return `<td class="c">-</td>`;
+        return forPrint
+          ? `<td class="c">${STATUS[r.status].short}${r.time ? " " + r.time : ""}</td>`
+          : `<td class="c"><span class="dot ${STATUS[r.status].cls}" title="${STATUS[r.status].label}${r.time ? " · " + r.time : ""}">${STATUS[r.status].short}</span></td>`;
+      }).join("");
+      return `<tr>
+        <td><b>${e.name}</b></td>${cells}
+        <td class="c">${s.hadir}</td><td class="c">${s.telat}</td><td class="c">${s.absen}</td>
+        <td class="num">${rupiah(s.money)}</td>
+      </tr>`;
+    }).join("");
+
+    return `<table>
+      <thead><tr>
+        <th>Karyawan</th>
+        ${dates.map((d) => `<th class="c">${DAYS[d.getDay()].slice(0, 3)}<br>${pad(d.getDate())}/${pad(d.getMonth() + 1)}</th>`).join("")}
+        <th class="c">Hadir</th><th class="c">Telat</th><th class="c">Tidak hadir</th><th class="num">Uang Kehadiran</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr>
+        <td colspan="${dates.length + 1}">Total semua karyawan</td>
+        <td class="c">${gH}</td><td class="c">${gT}</td><td class="c">${gA}</td>
+        <td class="num">${rupiah(grand)}</td>
+      </tr></tfoot>
+    </table>`;
+  }
+
+  function renderRekap() {
+    const totals = employees.map((e) => summary(e.id));
+    const grand = totals.reduce((s, t) => s + t.money, 0);
+    const sum = (k) => totals.reduce((s, t) => s + t[k], 0);
+
+    $("main").innerHTML = `
+      ${blueprintNote}
+      <div class="page-head">
+        <div>
+          <h1>Rekap Karyawan</h1>
+          <p class="sub">Kehadiran dan uang kehadiran semua karyawan (${rupiah(50000)} per hadir)</p>
+        </div>
+        <button class="btn btn-primary" id="btn-print">Cetak PDF</button>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><div class="label">Total hadir</div><div class="value" style="color:var(--ok)">${sum("hadir")}</div><div class="foot">${employees.length} karyawan</div></div>
+        <div class="card stat"><div class="label">Total telat</div><div class="value" style="color:var(--warn)">${sum("telat")}</div></div>
+        <div class="card stat"><div class="label">Total tidak hadir</div><div class="value" style="color:var(--bad)">${sum("absen")}</div></div>
+        <div class="card stat money"><div class="label">Total uang kehadiran</div><div class="value">${rupiah(grand)}</div><div class="foot">semua karyawan</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Kehadiran per Karyawan</h2>
+        <div class="table-wrap">${rekapTable()}</div>
+        <div class="legend">
+          <span><span class="dot b-hadir">H</span> Hadir</span>
+          <span><span class="dot b-telat">T</span> Telat</span>
+          <span><span class="dot b-absen">A</span> Tidak hadir</span>
+          <span>Arahkan kursor ke kotak untuk melihat jam masuk</span>
+        </div>
+      </div>`;
+
+    $("btn-print").addEventListener("click", () => {
+      $("print-area").innerHTML = `
+        <h2>Rekap Kehadiran Karyawan — HadirKu Demo</h2>
+        <p>Periode: ${fmtDate(allDates()[0])} s.d. ${fmtDate(allDates().at(-1))} · Dicetak: ${fmtDate(new Date())} ${fmtTime(new Date())}</p>
+        ${rekapTable(true)}
+        <p style="margin-top:8px">H = Hadir (≤ 08.15), T = Telat (08.16–11.00), A = Tidak hadir. Uang kehadiran = jumlah Hadir × ${rupiah(50000)}.</p>`;
+      setTimeout(() => window.print(), 50);
+    });
+  }
+
+  /* ================= RENDER ================= */
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function render() {
+    renderRoles();
+    renderSidebar();
+    currentView === "rekap" ? renderRekap() : renderDashboard();
+  }
+
+  setInterval(() => {
+    const c = $("live-clock");
+    if (c) c.textContent = fmtTime(new Date());
+  }, 30000);
+  window.addEventListener("afterprint", () => ($("print-area").innerHTML = ""));
+
+  render();
+</script>
+</body>
+</html>

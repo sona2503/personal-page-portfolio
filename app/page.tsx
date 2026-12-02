@@ -1,11 +1,11 @@
 "use client";
 
 import Hero from "@/components/sections/Hero";
-import Experience from "@/components/sections/Experience";
 import Portfolio from "@/components/sections/Portfolio";
+import Products from "@/components/sections/Products";
+import Experience from "@/components/sections/Experience";
 import Skills from "@/components/sections/Skills";
 import Certificates from "@/components/sections/Certificates";
-import Products from "@/components/sections/Products";
 import Contact from "@/components/sections/Contact";
 import { useRevealAnimation } from "@/hooks/useRevealAnimation";
 
@@ -15,11 +15,11 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <Experience />
       <Portfolio />
+      <Products />
+      <Experience />
       <Skills />
       <Certificates />
-      <Products />
       <Contact />
     </main>
   );

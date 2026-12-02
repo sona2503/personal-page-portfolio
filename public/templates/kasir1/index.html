@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KasirKu — Demo Aplikasi Kasir</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --card: #ffffff;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #b45309;
+    --accent-dark: #92400e;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --ok: #15803d;
+    --sidebar: #18181b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input, select { font: inherit; color: inherit; }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 220px; flex-shrink: 0; background: var(--sidebar); color: #e4e4e7; display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh; }
+  .brand { font-weight: 700; font-size: 19px; padding: 0 10px 22px; color: #fff; }
+  .brand span { color: #f59e0b; }
+  .nav button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #a1a1aa; cursor: pointer; margin-bottom: 4px; text-align: left; }
+  .nav button:hover { background: #27272a; color: #fff; }
+  .nav button.active { background: #27272a; color: #fff; box-shadow: inset 3px 0 0 #f59e0b; }
+  .nav svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar .note { margin-top: auto; font-size: 12px; line-height: 1.5; color: #a1a1aa; background: #27272a; padding: 10px 12px; border-radius: 8px; }
+
+  /* ---------- Layout ---------- */
+  main { flex: 1; padding: 24px; min-width: 0; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .muted { color: var(--muted); }
+  .right { text-align: right; }
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: #fafafa; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { background: #d4d4d8; border-color: #d4d4d8; cursor: not-allowed; }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { padding: 4px 10px; font-size: 13px; }
+  .input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .money { position: relative; }
+  .money span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .money .input { padding-left: 32px; text-align: right; }
+  label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .field { margin-bottom: 12px; }
+  .error { color: var(--danger); font-size: 13px; margin-top: 6px; min-height: 18px; }
+
+  /* ---------- Kasir ---------- */
+  .pos { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .product { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px; cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
+  .product:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+  .product:disabled { opacity: .5; cursor: not-allowed; }
+  .product .icon { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .product .name { font-weight: 600; }
+  .product .price { color: var(--accent); font-weight: 600; margin-top: 2px; }
+  .product .stock { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .cart h2 { font-size: 16px; margin-bottom: 10px; }
+  .cart-empty { color: var(--muted); text-align: center; padding: 28px 0; border: 1px dashed var(--line); border-radius: 10px; }
+  .cart-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cart-item .meta { font-size: 12px; color: var(--muted); }
+  .qty { display: flex; align-items: center; gap: 4px; }
+  .qty button { width: 26px; height: 26px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  .qty input { width: 44px; text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .line-total { font-weight: 600; text-align: right; }
+  .remove { border: 0; background: none; color: var(--danger); cursor: pointer; font-size: 12px; }
+
+  .summary { margin-top: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; gap: 10px; }
+  .row.total { font-size: 20px; font-weight: 700; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .discount { display: flex; gap: 6px; }
+  .discount select { width: 70px; }
+  .change { font-weight: 600; }
+  .change.neg { color: var(--danger); }
+  .change.pos { color: var(--ok); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  .actions .btn-primary { flex: 1; justify-content: center; padding: 11px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+
+  .grid-2 { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+  .grid-2 > *, .forms > * { min-width: 0; }
+  .forms { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; margin-right: 8px; }
+  .form-title { display: flex; align-items: center; font-size: 16px; margin-bottom: 4px; }
+  .form-sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .stock-empty { color: var(--danger); font-weight: 600; }
+  tr.flash td { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+  .filters { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters .field { margin-bottom: 0; width: 150px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .pos, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; padding: 10px; gap: 8px; overflow-x: auto; }
+    .brand { padding: 0 8px 0 4px; font-size: 16px; white-space: nowrap; }
+    .nav { display: flex; gap: 4px; }
+    .nav button { margin: 0; white-space: nowrap; }
+    .sidebar .note { display: none; }
+    main { padding: 16px; }
+    .stats { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Print ---------- */
+  #print-area { display: none; }
+  @media print {
+    body { background: #fff; }
+    .app, .toast { display: none !important; }
+    #print-area { display: block; }
+  }
+  .receipt { width: 72mm; font-family: "Courier New", monospace; font-size: 12px; color: #000; }
+  .receipt .c { text-align: center; }
+  .receipt .hr { border-top: 1px dashed #000; margin: 6px 0; }
+  .receipt .r { display: flex; justify-content: space-between; gap: 8px; }
+  .receipt .b { font-weight: 700; }
+  .report { font-family: system-ui, sans-serif; color: #000; font-size: 12px; }
+  .report h2 { font-size: 18px; }
+  .report table { margin-top: 12px; }
+  .report th { background: #f4f4f5; color: #000; text-transform: none; letter-spacing: 0; }
+  .report td, .report th { border: 1px solid #d4d4d8; padding: 6px 8px; }
+</style>
+<style id="page-style"></style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">Kasir<span>Ku</span></div>
+    <nav class="nav">
+      <button class="active" data-view="kasir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17M17 17a2 2 0 100 4 2 2 0 000-4zM9 19a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        Kasir
+      </button>
+      <button data-view="barang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        Data Barang
+      </button>
+      <button data-view="rekap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></svg>
+        Rekap Penjualan
+      </button>
+    </nav>
+    <div class="note">Mode demo: semua data kembali ke awal saat halaman dimuat ulang.</div>
+  </aside>
+
+  <main>
+    <!-- ================= KASIR ================= -->
+    <section class="view active" id="view-kasir">
+      <div class="page-head">
+        <div>
+          <h1>Kasir</h1>
+          <p class="sub">Klik barang untuk menambahkannya ke keranjang.</p>
+        </div>
+        <p class="muted" id="clock"></p>
+      </div>
+
+      <div class="pos">
+        <div>
+          <input class="input" id="search" placeholder="Cari barang..." />
+          <div class="products" id="product-grid"></div>
+        </div>
+
+        <div class="card cart">
+          <h2>Keranjang</h2>
+          <div id="cart-list"></div>
+
+          <div class="summary">
+            <div class="row"><span>Subtotal</span><span id="subtotal">Rp0</span></div>
+            <div class="row">
+              <span>Diskon</span>
+              <div class="discount">
+                <input class="input money-input" id="discount-value" type="text" inputmode="numeric" placeholder="0" style="width:110px;text-align:right" />
+                <select class="input" id="discount-type">
+                  <option value="rp">Rp</option>
+                  <option value="pct">%</option>
+                </select>
+              </div>
+            </div>
+            <div class="row muted" id="discount-row" style="display:none"><span>Potongan</span><span id="discount-amount">-Rp0</span></div>
+            <div class="row total"><span>Total</span><span id="total">Rp0</span></div>
+            <div class="row">
+              <span>Bayar</span>
+              <div class="money" style="width:170px"><span>Rp</span><input class="input money-input" id="paid" type="text" inputmode="numeric" placeholder="0" aria-label="Uang diterima" /></div>
+            </div>
+            <div class="row"><span>Kembalian</span><span class="change" id="change">Rp0</span></div>
+          </div>
+
+          <div class="error" id="pos-error"></div>
+          <div class="actions">
+            <button class="btn" id="btn-clear">Batal</button>
+            <button class="btn btn-primary" id="btn-checkout" disabled>Simpan &amp; Cetak Struk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DATA BARANG ================= -->
+    <section class="view" id="view-barang">
+      <div class="page-head">
+        <div>
+          <h1>Data Barang</h1>
+          <p class="sub">Tambah barang baru, lalu isi stoknya dalam dua langkah.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="forms">
+          <!-- Langkah 1: nama & harga -->
+          <form class="card" id="product-form" novalidate>
+            <h2 class="form-title"><span class="step">1</span>Tambah Barang</h2>
+            <p class="form-sub">Isi nama dan harga. Stok awal barang baru adalah 0.</p>
+            <div class="field">
+              <label for="p-name">Nama barang</label>
+              <input class="input" id="p-name" placeholder="Contoh: Roti Bakar" />
+            </div>
+            <div class="field">
+              <label for="p-price">Harga</label>
+              <div class="money"><span>Rp</span><input class="input money-input" id="p-price" type="text" inputmode="numeric" placeholder="5.000" /></div>
+            </div>
+            <div class="error" id="form-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Simpan Barang</button>
+          </form>
+
+          <!-- Langkah 2: stok -->
+          <form class="card" id="stock-form" novalidate>
+            <h2 class="form-title"><span class="step">2</span>Tambah Stok</h2>
+            <p class="form-sub">Pilih barang, lalu masukkan jumlah stok yang masuk.</p>
+            <div class="field">
+              <label for="s-product">Barang</label>
+              <select class="input" id="s-product"></select>
+            </div>
+            <div class="field">
+              <label for="s-qty">Jumlah stok masuk</label>
+              <input class="input" id="s-qty" type="number" min="1" placeholder="20" />
+            </div>
+            <div class="error" id="stock-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Tambah Stok</button>
+          </form>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Nama</th><th class="num">Harga</th><th class="num">Stok</th><th></th></tr>
+            </thead>
+            <tbody id="product-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REKAP ================= -->
+    <section class="view" id="view-rekap">
+      <div class="page-head">
+        <div>
+          <h1>Rekap Penjualan</h1>
+          <p class="sub">Filter transaksi berdasarkan tanggal, lalu cetak ke PDF.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-print-report">Cetak PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="filters">
+          <div class="field">
+            <label for="f-from">Dari tanggal</label>
+            <input class="input date-mask" id="f-from" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="f-to">Sampai tanggal</label>
+            <input class="input date-mask" id="f-to" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" />
+          </div>
+          <button class="btn btn-primary" id="btn-filter">Terapkan</button>
+          <button class="btn" id="btn-today">Hari ini</button>
+          <button class="btn" id="btn-reset">Semua</button>
+        </div>
+        <div class="error" id="filter-error"></div>
+
+        <div class="stats">
+          <div class="card stat"><div class="label">Jumlah transaksi</div><div class="value" id="s-count">0</div></div>
+          <div class="card stat"><div class="label">Total diskon</div><div class="value" id="s-discount">Rp0</div></div>
+          <div class="card stat"><div class="label">Total pendapatan</div><div class="value" id="s-total">Rp0</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>No. Transaksi</th><th>Tanggal</th><th>Barang</th>
+                <th class="num">Subtotal</th><th class="num">Diskon</th><th class="num">Total</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="report-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ================= DATA DEMO (hilang saat refresh) ================= */
+  const STORE = { name: "KasirKu Demo", address: "Jl. Contoh No. 1, Yogyakarta" };
+
+  let products = [
+    { id: 1, name: "Kopi", price: 5000, stock: 50 },
+    { id: 2, name: "Teh", price: 5000, stock: 50 },
+    { id: 3, name: "Kue", price: 5000, stock: 30 },
+  ];
+  let nextProductId = 4;
+  let cart = []; // { id, qty }
+  let transactions = [];
+  let trxCounter = 0;
+  let activeFilter = { from: null, to: null };
+
+  /* ================= HELPERS ================= */
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtDate = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const findProduct = (id) => products.find((p) => p.id === id);
+
+  /* Input uang: hanya angka, otomatis diberi titik ribuan (5000 → 5.000) */
+  const numVal = (el) => Number(el.value.replace(/\D/g, "")) || 0;
+  function formatMoneyInput(el) {
+    const caret = el.selectionStart ?? el.value.length;
+    const digitsBefore = el.value.slice(0, caret).replace(/\D/g, "").length;
+    const digits = el.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 12);
+    el.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    let pos = 0, seen = 0;
+    while (pos < el.value.length && seen < digitsBefore) { if (/\d/.test(el.value[pos])) seen++; pos++; }
+    el.setSelectionRange(pos, pos);
+  }
+  document.querySelectorAll(".money-input").forEach((el) => el.addEventListener("input", () => formatMoneyInput(el)));
+
+  function parseDate(str) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) return null; // tolak 31/02 dsb.
+    return d;
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  /* ================= NAVIGASI ================= */
+  document.querySelectorAll(".nav button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
+      if (btn.dataset.view === "rekap") renderReport();
+    });
+  });
+
+  function tick() {
+    const d = new Date();
+    $("clock").textContent = `${fmtDate(d)} · ${fmtTime(d)}`;
+  }
+  tick();
+  setInterval(tick, 30000);
+
+  /* ================= KASIR ================= */
+  const inCart = (id) => cart.find((c) => c.id === id)?.qty || 0;
+
+  function renderProducts() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = products.filter((p) => p.name.toLowerCase().includes(q));
+    $("product-grid").innerHTML = list.length
+      ? list.map((p) => {
+          const left = p.stock - inCart(p.id);
+          return `<button class="product" data-id="${p.id}" ${left <= 0 ? "disabled" : ""}>
+            <div class="icon">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>
+            <div class="name">${escapeHtml(p.name)}</div>
+            <div class="price">${rupiah(p.price)}</div>
+            <div class="stock">${left > 0 ? `Sisa stok: ${left}` : `<span class="stock-empty">Stok habis</span>`}</div>
+          </button>`;
+        }).join("")
+      : `<p class="muted">Barang tidak ditemukan.</p>`;
+  }
+
+  $("product-grid").addEventListener("click", (e) => {
+    const el = e.target.closest(".product");
+    if (!el || el.disabled) return;
+    addToCart(+el.dataset.id);
+  });
+  $("search").addEventListener("input", renderProducts);
+
+  function addToCart(id) {
+    const p = findProduct(id);
+    const item = cart.find((c) => c.id === id);
+    if (inCart(id) >= p.stock) return toast(`Stok ${p.name} tidak cukup`);
+    item ? item.qty++ : cart.push({ id, qty: 1 });
+    renderCart();
+  }
+
+  function setQty(id, qty) {
+    const p = findProduct(id);
+    qty = Math.floor(Number(qty) || 0);
+    if (qty > p.stock) { qty = p.stock; toast(`Stok ${p.name} hanya ${p.stock}`); }
+    if (qty <= 0) cart = cart.filter((c) => c.id !== id);
+    else cart.find((c) => c.id === id).qty = qty;
+    renderCart();
+  }
+
+  function cartTotals() {
+    const subtotal = cart.reduce((s, c) => s + findProduct(c.id).price * c.qty, 0);
+    const type = $("discount-type").value;
+    let value = numVal($("discount-value"));
+    if (type === "pct") value = Math.min(value, 100);
+    let discount = type === "pct" ? Math.round((subtotal * value) / 100) : value;
+    discount = Math.min(discount, subtotal);
+    const total = subtotal - discount;
+    const paid = numVal($("paid"));
+    return { subtotal, type, value, discount, total, paid, change: paid - total };
+  }
+
+  function renderCart() {
+    $("cart-list").innerHTML = cart.length
+      ? cart.map((c) => {
+          const p = findProduct(c.id);
+          return `<div class="cart-item">
+            <div>
+              <div style="font-weight:600">${escapeHtml(p.name)}</div>
+              <div class="meta">${rupiah(p.price)} / item · <button class="remove" data-remove="${c.id}">hapus</button></div>
+            </div>
+            <div class="line-total">${rupiah(p.price * c.qty)}</div>
+            <div class="qty">
+              <button data-dec="${c.id}" aria-label="Kurangi">−</button>
+              <input type="number" min="0" value="${c.qty}" data-qty="${c.id}" aria-label="Jumlah ${escapeHtml(p.name)}" />
+              <button data-inc="${c.id}" aria-label="Tambah">+</button>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="cart-empty">Keranjang masih kosong</div>`;
+    renderSummary();
+    renderProducts();
+  }
+
+  $("cart-list").addEventListener("click", (e) => {
+    const t = e.target;
+    if (t.dataset.inc) addToCart(+t.dataset.inc);
+    if (t.dataset.dec) setQty(+t.dataset.dec, inCart(+t.dataset.dec) - 1);
+    if (t.dataset.remove) setQty(+t.dataset.remove, 0);
+  });
+  $("cart-list").addEventListener("change", (e) => {
+    if (e.target.dataset.qty) setQty(+e.target.dataset.qty, e.target.value);
+  });
+
+  function renderSummary() {
+    if ($("discount-type").value === "pct" && numVal($("discount-value")) > 100) $("discount-value").value = "100";
+    const t = cartTotals();
+    $("subtotal").textContent = rupiah(t.subtotal);
+    $("discount-row").style.display = t.discount > 0 ? "flex" : "none";
+    $("discount-amount").textContent = "-" + rupiah(t.discount);
+    $("total").textContent = rupiah(t.total);
+
+    const ch = $("change");
+    if (!$("paid").value) { ch.textContent = "Rp0"; ch.className = "change"; }
+    else if (t.change < 0) { ch.textContent = "Kurang " + rupiah(-t.change); ch.className = "change neg"; }
+    else { ch.textContent = rupiah(t.change); ch.className = "change pos"; }
+
+    $("btn-checkout").disabled = !cart.length || t.paid < t.total;
+    $("pos-error").textContent = "";
+  }
+
+  ["discount-value", "discount-type", "paid"].forEach((id) => $(id).addEventListener("input", renderSummary));
+  // Ganti Rp ↔ % mengosongkan nilai diskon agar 2.000 tidak berubah jadi 100%
+  $("discount-type").addEventListener("change", () => { $("discount-value").value = ""; renderSummary(); });
+
+  function resetPos() {
+    cart = [];
+    $("discount-value").value = "";
+    $("discount-type").value = "rp";
+    $("paid").value = "";
+    renderCart();
+  }
+  $("btn-clear").addEventListener("click", resetPos);
+
+  function createTransaction(items, totals, date = new Date()) {
+    trxCounter++;
+    const trx = {
+      no: `TRX-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${String(trxCounter).padStart(4, "0")}`,
+      date,
+      items,
+      subtotal: totals.subtotal,
+      discountLabel: totals.type === "pct" && totals.discount > 0 ? `${totals.value}%` : "",
+      discount: totals.discount,
+      total: totals.total,
+      paid: totals.paid,
+      change: totals.paid - totals.total,
+    };
+    transactions.push(trx);
+    return trx;
+  }
+
+  $("btn-checkout").addEventListener("click", () => {
+    const t = cartTotals();
+    if (!cart.length) return ($("pos-error").textContent = "Keranjang masih kosong.");
+    if (t.paid < t.total) return ($("pos-error").textContent = "Uang yang dibayarkan kurang.");
+
+    const items = cart.map((c) => {
+      const p = findProduct(c.id);
+      p.stock -= c.qty;
+      return { name: p.name, price: p.price, qty: c.qty };
+    });
+    const trx = createTransaction(items, t);
+    resetPos();
+    renderProductTable();
+    toast(`Transaksi ${trx.no} tersimpan`);
+    printReceipt(trx);
+  });
+
+  /* ================= STRUK ================= */
+  function receiptHtml(trx) {
+    const lines = trx.items.map((i) => `
+      <div>${escapeHtml(i.name)}</div>
+      <div class="r"><span>${i.qty} x ${rupiah(i.price)}</span><span>${rupiah(i.qty * i.price)}</span></div>`).join("");
+    return `<div class="receipt">
+      <div class="c b">${STORE.name}</div>
+      <div class="c">${STORE.address}</div>
+      <div class="hr"></div>
+      <div class="r"><span>No</span><span>${trx.no}</span></div>
+      <div class="r"><span>Tanggal</span><span>${fmtDate(trx.date)} ${fmtTime(trx.date)}</span></div>
+      <div class="r"><span>Kasir</span><span>Demo</span></div>
+      <div class="hr"></div>
+      ${lines}
+      <div class="hr"></div>
+      <div class="r"><span>Subtotal</span><span>${rupiah(trx.subtotal)}</span></div>
+      ${trx.discount > 0 ? `<div class="r"><span>Diskon ${trx.discountLabel}</span><span>-${rupiah(trx.discount)}</span></div>` : ""}
+      <div class="r b"><span>TOTAL</span><span>${rupiah(trx.total)}</span></div>
+      <div class="r"><span>Bayar</span><span>${rupiah(trx.paid)}</span></div>
+      <div class="r"><span>Kembalian</span><span>${rupiah(trx.change)}</span></div>
+      <div class="hr"></div>
+      <div class="c">Terima kasih atas kunjungan Anda</div>
+    </div>`;
+  }
+
+  function printHtml(html, pageCss) {
+    $("print-area").innerHTML = html;
+    $("page-style").textContent = `@media print { @page { ${pageCss} } }`;
+    setTimeout(() => window.print(), 50);
+  }
+  window.addEventListener("afterprint", () => {
+    $("print-area").innerHTML = "";
+    $("page-style").textContent = "";
+  });
+
+  function printReceipt(trx) {
+    printHtml(receiptHtml(trx), "size: 80mm auto; margin: 4mm;");
+  }
+
+  /* ================= DATA BARANG ================= */
+  function renderProductTable(highlightId) {
+    $("product-table").innerHTML = products.map((p, i) => `
+      <tr class="${p.id === highlightId ? "flash" : ""}">
+        <td>${i + 1}</td>
+        <td>${escapeHtml(p.name)}</td>
+        <td class="num">${rupiah(p.price)}</td>
+        <td class="num">${p.stock > 0 ? p.stock : `<span class="stock-empty">0</span>`}</td>
+        <td class="num"><button class="btn btn-sm btn-danger" data-delete="${p.id}">Hapus</button></td>
+      </tr>`).join("") || `<tr><td colspan="5" class="muted">Belum ada barang.</td></tr>`;
+    renderStockOptions();
+    renderProducts();
+  }
+
+  function renderStockOptions(selectId) {
+    const sel = $("s-product");
+    const keep = selectId ?? Number(sel.value);
+    sel.innerHTML = products.length
+      ? products.map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (stok ${p.stock})</option>`).join("")
+      : `<option value="">Belum ada barang</option>`;
+    if (products.some((p) => p.id === keep)) sel.value = keep;
+  }
+
+  $("product-table").addEventListener("click", (e) => {
+    const id = +e.target.dataset.delete;
+    if (!id) return;
+    const p = findProduct(id);
+    products = products.filter((x) => x.id !== id);
+    cart = cart.filter((c) => c.id !== id);
+    renderProductTable();
+    renderCart();
+    toast(`${p.name} dihapus`);
+  });
+
+  $("product-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("p-name").value.trim();
+    const price = numVal($("p-price"));
+    const err = $("form-error");
+
+    if (!name) return (err.textContent = "Nama barang wajib diisi.");
+    if (products.some((p) => p.name.toLowerCase() === name.toLowerCase())) return (err.textContent = "Nama barang sudah ada.");
+    if (!Number.isFinite(price) || price <= 0) return (err.textContent = "Harga harus lebih dari 0.");
+
+    const id = nextProductId++;
+    products.push({ id, name, price: Math.round(price), stock: 0 });
+    err.textContent = "";
+    e.target.reset();
+    renderProductTable(id);
+    // Lanjut ke langkah 2: barang baru langsung terpilih
+    renderStockOptions(id);
+    $("s-qty").focus();
+    toast(`${name} ditambahkan. Lanjut isi stoknya.`);
+  });
+
+  /* Langkah 2: tambah stok */
+  $("stock-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const err = $("stock-error");
+    const p = findProduct(Number($("s-product").value));
+    const qty = Number($("s-qty").value);
+    if (!p) return (err.textContent = "Pilih barang terlebih dahulu.");
+    if (!Number.isInteger(qty) || qty <= 0 || $("s-qty").value === "") return (err.textContent = "Jumlah stok harus bilangan bulat lebih dari 0.");
+
+    p.stock += qty;
+    err.textContent = "";
+    $("s-qty").value = "";
+    renderProductTable(p.id);
+    toast(`Stok ${p.name} +${qty} (sekarang ${p.stock})`);
+  });
+
+  /* ================= REKAP ================= */
+  document.querySelectorAll(".date-mask").forEach((input) => {
+    input.addEventListener("input", () => {
+      const d = input.value.replace(/\D/g, "").slice(0, 8);
+      input.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
+        : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    });
+  });
+
+  function filteredTransactions() {
+    return transactions
+      .filter((t) => {
+        const day = new Date(t.date.getFullYear(), t.date.getMonth(), t.date.getDate());
+        if (activeFilter.from && day < activeFilter.from) return false;
+        if (activeFilter.to && day > activeFilter.to) return false;
+        return true;
+      })
+      .sort((a, b) => b.date - a.date);
+  }
+
+  function filterLabel() {
+    const { from, to } = activeFilter;
+    if (from && to) return `${fmtDate(from)} s.d. ${fmtDate(to)}`;
+    if (from) return `Sejak ${fmtDate(from)}`;
+    if (to) return `Sampai ${fmtDate(to)}`;
+    return "Semua tanggal";
+  }
+
+  const itemSummary = (t) => t.items.map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ");
+
+  function renderReport() {
+    const list = filteredTransactions();
+    $("s-count").textContent = list.length;
+    $("s-discount").textContent = rupiah(list.reduce((s, t) => s + t.discount, 0));
+    $("s-total").textContent = rupiah(list.reduce((s, t) => s + t.total, 0));
+    $("report-table").innerHTML = list.length
+      ? list.map((t, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${t.no}</td>
+          <td>${fmtDate(t.date)}<div class="muted">${fmtTime(t.date)}</div></td>
+          <td>${itemSummary(t)}</td>
+          <td class="num">${rupiah(t.subtotal)}</td>
+          <td class="num">${t.discount ? "-" + rupiah(t.discount) : "-"}</td>
+          <td class="num"><b>${rupiah(t.total)}</b></td>
+          <td class="num"><button class="btn btn-sm" data-receipt="${t.no}">Struk</button></td>
+        </tr>`).join("")
+      : `<tr><td colspan="8" class="muted">Tidak ada transaksi pada rentang tanggal ini.</td></tr>`;
+  }
+
+  $("report-table").addEventListener("click", (e) => {
+    const no = e.target.dataset.receipt;
+    if (no) printReceipt(transactions.find((t) => t.no === no));
+  });
+
+  $("btn-filter").addEventListener("click", () => {
+    const fromStr = $("f-from").value, toStr = $("f-to").value;
+    const from = fromStr ? parseDate(fromStr) : null;
+    const to = toStr ? parseDate(toStr) : null;
+    const err = $("filter-error");
+    if (fromStr && !from) return (err.textContent = "Tanggal awal tidak valid. Gunakan format dd/mm/yyyy.");
+    if (toStr && !to) return (err.textContent = "Tanggal akhir tidak valid. Gunakan format dd/mm/yyyy.");
+    if (from && to && from > to) return (err.textContent = "Tanggal awal tidak boleh setelah tanggal akhir.");
+    err.textContent = "";
+    activeFilter = { from, to };
+    renderReport();
+  });
+
+  $("btn-today").addEventListener("click", () => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    $("f-from").value = $("f-to").value = fmtDate(today);
+    $("filter-error").textContent = "";
+    activeFilter = { from: today, to: today };
+    renderReport();
+  });
+
+  $("btn-reset").addEventListener("click", () => {
+    $("f-from").value = $("f-to").value = "";
+    $("filter-error").textContent = "";
+    activeFilter = { from: null, to: null };
+    renderReport();
+  });
+
+  $("btn-print-report").addEventListener("click", () => {
+    const list = filteredTransactions();
+    const sum = (k) => list.reduce((s, t) => s + t[k], 0);
+    const rows = list.map((t, i) => `
+      <tr>
+        <td>${i + 1}</td><td>${t.no}</td><td>${fmtDate(t.date)} ${fmtTime(t.date)}</td>
+        <td>${itemSummary(t)}</td><td class="num">${rupiah(t.subtotal)}</td>
+        <td class="num">${t.discount ? "-" + rupiah(t.discount) : "-"}</td><td class="num">${rupiah(t.total)}</td>
+      </tr>`).join("") || `<tr><td colspan="7">Tidak ada transaksi.</td></tr>`;
+
+    printHtml(`<div class="report">
+      <h2>Rekap Penjualan — ${STORE.name}</h2>
+      <p>Periode: ${filterLabel()} · Dicetak: ${fmtDate(new Date())} ${fmtTime(new Date())}</p>
+      <table>
+        <thead><tr><th>#</th><th>No. Transaksi</th><th>Tanggal</th><th>Barang</th><th class="num">Subtotal</th><th class="num">Diskon</th><th class="num">Total</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr>
+          <th colspan="4">Total (${list.length} transaksi)</th>
+          <th class="num">${rupiah(sum("subtotal"))}</th>
+          <th class="num">-${rupiah(sum("discount"))}</th>
+          <th class="num">${rupiah(sum("total"))}</th>
+        </tr></tfoot>
+      </table>
+    </div>`, "size: A4; margin: 12mm;");
+  });
+
+  /* ================= CONTOH TRANSAKSI AWAL ================= */
+  (function seed() {
+    const daysAgo = (n, h, m) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      d.setHours(h, m, 0, 0);
+      return d;
+    };
+    const sample = [
+      { date: daysAgo(3, 9, 15), items: [["Kopi", 2], ["Kue", 1]], disc: 0 },
+      { date: daysAgo(1, 14, 40), items: [["Teh", 3]], disc: 2000 },
+      { date: daysAgo(0, 8, 5), items: [["Kopi", 1], ["Teh", 1], ["Kue", 2]], disc: 0 },
+    ];
+    sample.forEach(({ date, items, disc }) => {
+      const list = items.map(([name, qty]) => ({ name, price: 5000, qty }));
+      const subtotal = list.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal - disc;
+      const paid = Math.ceil(total / 10000) * 10000;
+      createTransaction(list, { subtotal, type: "rp", value: disc, discount: disc, total, paid }, date);
+    });
+  })();
+
+  renderProductTable();
+  renderCart();
+</script>
+</body>
+</html>

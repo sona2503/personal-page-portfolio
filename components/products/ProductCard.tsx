@@ -11,7 +11,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
 
   return (
     <article className="group flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/5 dark:hover:border-zinc-700">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
+      <div className="relative aspect-16/10 overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
         <Image
           src={p.image}
           alt={p.name[language]}

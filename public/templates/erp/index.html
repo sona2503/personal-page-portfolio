@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TerpaduKu — Demo Blueprint ERP</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --card: #ffffff;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #1d4ed8;
+    --accent-dark: #1e40af;
+    --accent-soft: #dbeafe;
+    --sidebar: #18181b;
+    --ok: #15803d;   --ok-soft: #dcfce7;
+    --warn: #b45309; --warn-soft: #fef3c7;
+    --bad: #dc2626;  --bad-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input, select { font: inherit; color: inherit; }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 230px; flex-shrink: 0; background: var(--sidebar); color: #e4e4e7; display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { font-weight: 700; font-size: 19px; padding: 0 10px 18px; color: #fff; }
+  .brand span span { color: #60a5fa; }
+  .brand-short { display: none; }
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #71717a; padding: 14px 12px 6px; }
+  .nav button { position: relative; display: flex; gap: 10px; align-items: center; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: #a1a1aa; cursor: pointer; margin-bottom: 2px; text-align: left; }
+  .nav button:hover:not(:disabled) { background: #27272a; color: #fff; }
+  .nav button.active { background: #27272a; color: #fff; box-shadow: inset 3px 0 0 #60a5fa; }
+  .nav button:disabled { cursor: not-allowed; color: #52525b; }
+  .nav svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav .lock { margin-left: auto; width: 13px; height: 13px; }
+  .sidebar .note { margin-top: 16px; font-size: 12px; line-height: 1.5; color: #a1a1aa; background: #27272a; padding: 10px 12px; border-radius: 8px; }
+
+  /* ---------- Layout ---------- */
+  main { flex: 1; padding: 24px; min-width: 0; }
+  .notice { display: flex; gap: 12px; align-items: flex-start; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; line-height: 1.55; }
+  .notice svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+  .notice b { display: block; margin-bottom: 2px; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .grid-2 > *, .stats > * { min-width: 0; }
+
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn:hover { background: #fafafa; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-sm { padding: 4px 10px; font-size: 13px; }
+  .input { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: #fff; }
+
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .s-hadir { background: var(--ok-soft); color: var(--ok); }
+  .s-telat { background: var(--warn-soft); color: var(--warn); }
+  .s-absen { background: var(--bad-soft); color: var(--bad); }
+  .s-wait  { background: #f4f4f5; color: #52525b; }
+  .s-libur { background: #f4f4f5; color: #a1a1aa; }
+  .link-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); color: var(--accent-dark); border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 600; margin-left: 6px; cursor: pointer; border: 0; }
+
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .who .name { font-weight: 600; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .stat .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; }
+  .num { text-align: right; white-space: nowrap; }
+  tfoot th, tfoot td { font-weight: 700; background: #fafafa; color: var(--text); font-size: 14px; text-transform: none; letter-spacing: 0; }
+
+  /* ---------- Laporan keuangan ---------- */
+  .report { max-width: 760px; }
+  .report-head { text-align: center; margin-bottom: 16px; }
+  .report-head h2 { margin: 0; font-size: 18px; }
+  .fin td { border-bottom: 1px dashed var(--line); padding: 8px 10px; }
+  .fin .sec td { font-weight: 700; border-bottom: 1px solid var(--line); padding-top: 16px; }
+  .fin .ind td:first-child { padding-left: 26px; }
+  .fin .sum td { font-weight: 700; border-top: 1px solid #a1a1aa; border-bottom: 1px solid var(--line); }
+  .fin .grand td { font-weight: 800; font-size: 15px; border-top: 2px solid var(--text); border-bottom: 3px double var(--text); background: #fafafa; }
+  .neg { color: var(--bad); }
+
+  /* ---------- Presensi ---------- */
+  .checkin { display: flex; gap: 6px; align-items: center; }
+  .checkin input { width: 92px; }
+  .rule { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .rule span b { color: var(--text); }
+  .grid-days { font-size: 12px; }
+  .grid-days th, .grid-days td { padding: 6px 4px; text-align: center; }
+  .grid-days th:first-child, .grid-days td:first-child { text-align: left; padding-left: 10px; position: sticky; left: 0; background: #fff; min-width: 120px; }
+  .grid-days th:first-child { background: #fafafa; }
+  .d { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+  .d.H { background: var(--ok-soft); color: var(--ok); }
+  .d.T { background: var(--warn-soft); color: var(--warn); }
+  .d.A { background: var(--bad-soft); color: var(--bad); }
+  .d.L { background: #f4f4f5; color: #a1a1aa; }
+  .d.B { background: #f4f4f5; color: #52525b; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+  .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  .flow .box { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: #fafafa; font-weight: 600; }
+  .flow .arrow { color: var(--muted); }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 30; max-width: 380px; line-height: 1.45; }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 1080px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    /* Sidebar tetap di kiri, menyempit jadi ikon saja */
+    .sidebar { width: 64px; padding: 16px 8px; }
+    .brand { padding: 0 0 12px; text-align: center; font-size: 17px; }
+    .brand-full { display: none; }
+    .brand-short { display: inline; }
+    .nav-group { padding: 8px 0 4px; text-align: center; font-size: 0; }
+    .nav-group::after { content: ""; display: block; height: 1px; background: #3f3f46; margin: 0 8px; }
+    .nav button { justify-content: center; padding: 10px 0; }
+    .nav button .label, .nav .lock { display: none; }
+    .nav svg { width: 20px; height: 20px; }
+    .nav .locked-group, .nav .locked { display: none; }
+    .sidebar .note { display: none; }
+    main { padding: 16px 12px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat .value { font-size: 20px; }
+    .page-head .btn { width: 100%; justify-content: center; }
+    #dash-attendance td:nth-child(2) { display: none; }
+    #dash-attendance td { padding: 8px 4px; }
+    #dash-attendance .who { gap: 8px; }
+  }
+
+  /* ---------- Print ---------- */
+  #print-area { display: none; }
+  @media print {
+    body { background: #fff; }
+    .app, .toast { display: none !important; }
+    #print-area { display: block; color: #000; font-size: 12px; }
+    #print-area table { width: 100%; border-collapse: collapse; }
+    #print-area .report { max-width: none; }
+    #print-area .neg { color: #000; }
+    #print-area .grid-days td, #print-area .grid-days th { border: 1px solid #d4d4d8; padding: 3px; }
+    #print-area .d { width: auto; height: auto; background: none !important; }
+  }
+</style>
+<style id="page-style"></style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-full">Terpadu<span>Ku</span></span><span class="brand-short">T<span>K</span></span></div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zm10-4a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z"/></svg>
+        <span class="label">Dashboard</span>
+      </button>
+
+      <div class="nav-group">Keuangan</div>
+      <button data-view="aruskas" title="Arus Kas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span class="label">Arus Kas</span>
+      </button>
+      <button data-view="labarugi" title="Laba Rugi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></svg>
+        <span class="label">Laba Rugi</span>
+      </button>
+
+      <div class="nav-group">SDM</div>
+      <button data-view="karyawan" title="Data Karyawan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a3 3 0 015.4-1.8M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="label">Data Karyawan</span>
+      </button>
+      <button data-view="presensi" title="Presensi Hari Ini">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="label">Presensi Hari Ini</span>
+      </button>
+      <button data-view="rekap" title="Rekap Kehadiran">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="label">Rekap Kehadiran</span>
+      </button>
+
+      <div class="nav-group locked-group">Modul lain (custom)</div>
+      <button class="locked" disabled title="Dibangun sesuai analisa kebutuhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17"/></svg><span class="label">Pembelian</span><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></button>
+      <button class="locked" disabled title="Dibangun sesuai analisa kebutuhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span class="label">Inventori &amp; Gudang</span><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></button>
+      <button class="locked" disabled title="Dibangun sesuai analisa kebutuhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span class="label">Produksi</span><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></button>
+      <button class="locked" disabled title="Dibangun sesuai analisa kebutuhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg><span class="label">Penggajian</span><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></button>
+      <button class="locked" disabled title="Dibangun sesuai analisa kebutuhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z"/></svg><span class="label">Jurnal &amp; Buku Besar</span><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></button>
+    </nav>
+    <div class="note">Mode demo: data presensi yang disimulasikan kembali ke awal saat halaman dimuat ulang.</div>
+  </aside>
+
+  <main>
+    <div class="notice" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M5.1 19h13.8c1.5 0 2.5-1.7 1.7-3L13.7 4c-.8-1.3-2.6-1.3-3.4 0L3.4 16c-.8 1.3.2 3 1.7 3z"/></svg>
+      <div>
+        <b>ERP adalah aplikasi yang sangat spesifik, unik, dan luas.</b>
+        Setiap perusahaan punya alur bisnis, struktur organisasi, dan aturan yang berbeda, sehingga ERP membutuhkan analisa kebutuhan dan arsitektur yang dirancang khusus. Blueprint ini hanya menampilkan beberapa fitur saja: laporan keuangan dan SDM (data karyawan serta presensi) yang saling terhubung. Modul lain seperti pembelian, inventori, produksi, penggajian, dan akuntansi dibangun sesuai hasil analisa bisnis Anda.
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="sub" data-period></p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><div class="label">Pendapatan</div><div class="value" id="k-rev"></div><div class="hint">Bulan berjalan</div></div>
+        <div class="card stat"><div class="label">Laba bersih</div><div class="value" id="k-net"></div><div class="hint">Dari laporan laba rugi</div></div>
+        <div class="card stat"><div class="label">Saldo kas akhir</div><div class="value" id="k-cash"></div><div class="hint">Dari laporan arus kas</div></div>
+        <div class="card stat"><div class="label">Hadir hari ini</div><div class="value" id="k-present"></div><div class="hint" id="k-present-hint"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Kehadiran hari ini</h2>
+          <div class="table-wrap"><table><tbody id="dash-attendance"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>Data yang saling terhubung</h2>
+          <div class="flow" style="margin-bottom:10px">
+            <span class="box">Presensi</span><span class="arrow">→</span>
+            <span class="box">Tunjangan kehadiran</span><span class="arrow">→</span>
+            <span class="box">Laba Rugi &amp; Arus Kas</span>
+          </div>
+          <p class="muted" style="line-height:1.6">Setiap absen karyawan langsung memengaruhi tunjangan kehadiran, dan angka itu otomatis masuk ke beban di laporan laba rugi serta pembayaran di arus kas. Coba simulasikan absen di menu <b>Presensi Hari Ini</b>, lalu lihat laporannya berubah.</p>
+          <table style="margin-top:12px"><tbody>
+            <tr><td>Tunjangan kehadiran bulan ini</td><td class="num"><b id="k-allow"></b></td></tr>
+            <tr><td>Total gaji pokok</td><td class="num"><b id="k-salary"></b></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ARUS KAS ================= -->
+    <section class="view" id="view-aruskas">
+      <div class="page-head">
+        <div><h1>Laporan Arus Kas</h1><p class="sub">Metode langsung · <span data-period></span></p></div>
+        <button class="btn btn-primary" data-print="aruskas">Cetak PDF</button>
+      </div>
+      <div class="card report" id="report-aruskas"></div>
+    </section>
+
+    <!-- ================= LABA RUGI ================= -->
+    <section class="view" id="view-labarugi">
+      <div class="page-head">
+        <div><h1>Laporan Laba Rugi</h1><p class="sub" data-period></p></div>
+        <button class="btn btn-primary" data-print="labarugi">Cetak PDF</button>
+      </div>
+      <div class="card report" id="report-labarugi"></div>
+    </section>
+
+    <!-- ================= KARYAWAN ================= -->
+    <section class="view" id="view-karyawan">
+      <div class="page-head">
+        <div><h1>Data Karyawan</h1><p class="sub">Jabatan, shift, gaji pokok, dan status hari ini.</p></div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Karyawan</th><th>Jabatan</th><th>Shift</th><th>Hari kerja</th><th>No. HP</th><th class="num">Gaji pokok</th><th>Status hari ini</th></tr></thead>
+          <tbody id="emp-table"></tbody>
+          <tfoot><tr><td colspan="5">Total gaji pokok</td><td class="num" id="emp-total"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= PRESENSI ================= -->
+    <section class="view" id="view-presensi">
+      <div class="page-head">
+        <div><h1>Presensi Hari Ini</h1><p class="sub" id="today-label"></p></div>
+      </div>
+      <div class="rule">
+        <span><b>Hadir:</b> paling lambat 15 menit setelah shift mulai</span>
+        <span><b>Telat:</b> sampai 3 jam setelah shift mulai</span>
+        <span><b>Tidak hadir:</b> lewat dari itu</span>
+        <span><b>Tunjangan:</b> hanya untuk status Hadir</span>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Karyawan</th><th>Shift</th><th>Jam masuk</th><th>Status</th><th>Simulasi absen masuk</th></tr></thead>
+          <tbody id="att-table"></tbody>
+        </table>
+      </div>
+      <p class="muted small" style="margin-top:10px">Di aplikasi asli, absen dilakukan lewat mesin fingerprint, scan wajah atau GPS dari ponsel, maupun scan QR/barcode. Di demo ini jam masuk bisa diisi manual untuk simulasi.</p>
+    </section>
+
+    <!-- ================= REKAP ================= -->
+    <section class="view" id="view-rekap">
+      <div class="page-head">
+        <div><h1>Rekap Kehadiran</h1><p class="sub" data-period></p></div>
+        <button class="btn btn-primary" data-print="rekap">Cetak PDF</button>
+      </div>
+      <div class="card table-wrap" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>Karyawan</th><th class="num">Hadir</th><th class="num">Telat</th><th class="num">Tidak hadir</th><th class="num">Tunjangan / hari</th><th class="num">Total tunjangan</th></tr></thead>
+          <tbody id="rekap-table"></tbody>
+          <tfoot><tr><td colspan="5">Total tunjangan kehadiran <button class="link-tag" data-goto="labarugi">masuk ke Laba Rugi →</button></td><td class="num" id="rekap-total"></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Status harian</h2>
+        <div class="table-wrap"><table class="grid-days" id="rekap-days"></table></div>
+        <div class="legend">
+          <span><i class="d H">H</i>Hadir</span><span><i class="d T">T</i>Telat</span><span><i class="d A">A</i>Tidak hadir</span><span><i class="d B">·</i>Belum absen</span><span><i class="d L">L</i>Libur (Minggu)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="print-area"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ================= DATA DEMO ================= */
+  const COMPANY = "PT Contoh Terpadu";
+  const SHIFTS = {
+    kantor: { label: "Kantor", start: "08:00", end: "16:00" },
+    pagi:   { label: "Pagi",   start: "07:00", end: "15:00" },
+    siang:  { label: "Siang",  start: "15:00", end: "23:00" },
+  };
+  const employees = [
+    { id: 1, name: "Rina Wulandari", role: "Manager",        shift: "kantor", phone: "0812-0000-2101", salary: 6000000, allowance: 80000, color: "#1d4ed8" },
+    { id: 2, name: "Bayu Saputra",   role: "Admin Keuangan", shift: "kantor", phone: "0812-0000-2102", salary: 4500000, allowance: 50000, color: "#0f766e" },
+    { id: 3, name: "Adi Nugroho",    role: "Kasir",          shift: "pagi",   phone: "0812-0000-2103", salary: 3200000, allowance: 50000, color: "#b45309" },
+    { id: 4, name: "Ada Permata",    role: "Kasir",          shift: "siang",  phone: "0812-0000-2104", salary: 3200000, allowance: 50000, color: "#be185d" },
+    { id: 5, name: "Adia Kusuma",    role: "Staf Gudang",    shift: "pagi",   phone: "0812-0000-2105", salary: 3000000, allowance: 50000, color: "#7e22ce" },
+  ];
+  /* Angka keuangan contoh bulan berjalan */
+  const FIN = {
+    openingCash: 15000000,
+    revenue: 92500000,
+    otherIncome: 650000,
+    cogsRate: 0.45,
+    rent: 3000000,
+    utilities: 1250000,
+    marketing: 750000,
+    taxRate: 0.005, // contoh PPh final UMKM 0,5% x omzet
+    equipment: 2500000,
+    ownerDrawing: 1500000,
+  };
+
+  /* ================= HELPERS ================= */
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const rupiah = (n) => (n < 0 ? "-" : "") + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
+  const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const DAYS = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+  const fromMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  const initials = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
+  const avatar = (e) => `<div class="avatar" style="background:${e.color}">${initials(e.name)}</div>`;
+  const shiftText = (e) => `${SHIFTS[e.shift].label} (${SHIFTS[e.shift].start}–${SHIFTS[e.shift].end})`;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 2800);
+  }
+
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth(), today = now.getDate();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const periodText = `1–${today} ${MONTHS[month]} ${year}`;
+  const isSunday = (d) => new Date(year, month, d).getDay() === 0;
+
+  /* Status berdasarkan jam masuk dan shift */
+  function statusFor(e, minutes) {
+    const start = toMin(SHIFTS[e.shift].start);
+    if (minutes <= start + 15) return "H";
+    if (minutes <= start + 180) return "T";
+    return "A";
+  }
+
+  /* Riwayat presensi hari-hari sebelumnya (pseudo-acak tapi tetap sama setiap dibuka) */
+  const attendance = {}; // attendance[empId][day] = { time: "07:55" | null }
+  function rand(seed) { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+  employees.forEach((e) => {
+    attendance[e.id] = {};
+    for (let d = 1; d < today; d++) {
+      if (isSunday(d)) continue;
+      const r = rand(e.id * 100 + d + month * 7);
+      const start = toMin(SHIFTS[e.shift].start);
+      let time = null;
+      if (r < 0.78) time = fromMin(start - 25 + Math.floor(rand(e.id + d * 3) * 38));      // hadir
+      else if (r < 0.92) time = fromMin(start + 20 + Math.floor(rand(e.id + d * 5) * 90)); // telat
+      attendance[e.id][d] = { time };                                                     // sisanya tidak hadir
+    }
+  });
+  /* Hari ini: sebagian sudah absen */
+  const todaySeed = { 1: "07:52", 3: "06:58", 5: "07:21" };
+  employees.forEach((e) => {
+    if (isSunday(today)) return;
+    const t = todaySeed[e.id];
+    attendance[e.id][today] = { time: t && toMin(t) <= nowMin ? t : null };
+  });
+
+  /* Status satu hari (L = libur, B = belum absen) */
+  function dayStatus(e, d) {
+    if (isSunday(d)) return "L";
+    const rec = attendance[e.id][d];
+    if (rec && rec.time) return statusFor(e, toMin(rec.time));
+    if (d < today) return "A";
+    return nowMin > toMin(SHIFTS[e.shift].start) + 180 ? "A" : "B";
+  }
+  function recap(e) {
+    const r = { H: 0, T: 0, A: 0 };
+    for (let d = 1; d <= today; d++) { const s = dayStatus(e, d); if (r[s] !== undefined) r[s]++; }
+    r.total = r.H * e.allowance;
+    return r;
+  }
+  const totalAllowance = () => employees.reduce((s, e) => s + recap(e).total, 0);
+  const totalSalary = () => employees.reduce((s, e) => s + e.salary, 0);
+
+  /* ================= LAPORAN KEUANGAN ================= */
+  function income() {
+    const cogs = Math.round(FIN.revenue * FIN.cogsRate);
+    const gross = FIN.revenue - cogs;
+    const salary = totalSalary();
+    const allowance = totalAllowance();
+    const opex = salary + allowance + FIN.rent + FIN.utilities + FIN.marketing;
+    const operating = gross - opex;
+    const beforeTax = operating + FIN.otherIncome;
+    const tax = Math.round(FIN.revenue * FIN.taxRate);
+    return { cogs, gross, salary, allowance, opex, operating, beforeTax, tax, net: beforeTax - tax };
+  }
+  function cashflow() {
+    const i = income();
+    const op = FIN.revenue + FIN.otherIncome - i.cogs - (i.salary + i.allowance) - (FIN.rent + FIN.utilities + FIN.marketing) - i.tax;
+    const inv = -FIN.equipment;
+    const fin = -FIN.ownerDrawing;
+    const change = op + inv + fin;
+    return { i, op, inv, fin, change, closing: FIN.openingCash + change };
+  }
+
+  const fromPresensi = `<button class="link-tag" data-goto="rekap">dari Presensi</button>`;
+  const row = (label, val, cls = "") => `<tr class="${cls}"><td>${label}</td><td class="num">${val < 0 ? `<span class="neg">(${rupiah(-val)})</span>` : rupiah(val)}</td></tr>`;
+  const sec = (label) => `<tr class="sec"><td colspan="2">${label}</td></tr>`;
+  const head = (title, sub) => `<div class="report-head"><h2>${COMPANY}</h2><div><b>${title}</b></div><div class="muted">${sub}</div></div>`;
+
+  function labaRugiHtml() {
+    const i = income();
+    return head("Laporan Laba Rugi", `Periode ${periodText}`) + `<table class="fin"><tbody>
+      ${sec("Pendapatan")}
+      ${row("Penjualan bersih", FIN.revenue, "ind")}
+      ${row("Harga pokok penjualan", -i.cogs, "ind")}
+      ${row("Laba kotor", i.gross, "sum")}
+      ${sec("Beban operasional")}
+      ${row("Gaji pokok karyawan", -i.salary, "ind")}
+      ${row("Tunjangan kehadiran " + fromPresensi, -i.allowance, "ind")}
+      ${row("Sewa tempat", -FIN.rent, "ind")}
+      ${row("Listrik, air &amp; internet", -FIN.utilities, "ind")}
+      ${row("Pemasaran", -FIN.marketing, "ind")}
+      ${row("Total beban operasional", -i.opex, "sum")}
+      ${row("Laba operasional", i.operating, "sum")}
+      ${row("Pendapatan lain-lain", FIN.otherIncome, "ind")}
+      ${row("Laba sebelum pajak", i.beforeTax, "sum")}
+      ${row("Pajak (contoh PPh final 0,5% × omzet)", -i.tax, "ind")}
+      ${row("Laba bersih", i.net, "grand")}
+    </tbody></table>
+    <p class="muted small" style="margin-top:12px">Data contoh. Gaji pokok diambil dari Data Karyawan dan tunjangan kehadiran dari Rekap Kehadiran.</p>`;
+  }
+  function arusKasHtml() {
+    const c = cashflow(), i = c.i;
+    return head("Laporan Arus Kas (Metode Langsung)", `Periode ${periodText}`) + `<table class="fin"><tbody>
+      ${sec("Arus kas dari aktivitas operasi")}
+      ${row("Penerimaan dari pelanggan", FIN.revenue, "ind")}
+      ${row("Penerimaan lain-lain", FIN.otherIncome, "ind")}
+      ${row("Pembayaran ke pemasok", -i.cogs, "ind")}
+      ${row("Pembayaran gaji &amp; tunjangan kehadiran " + fromPresensi, -(i.salary + i.allowance), "ind")}
+      ${row("Pembayaran beban operasional lain", -(FIN.rent + FIN.utilities + FIN.marketing), "ind")}
+      ${row("Pembayaran pajak", -i.tax, "ind")}
+      ${row("Kas bersih dari aktivitas operasi", c.op, "sum")}
+      ${sec("Arus kas dari aktivitas investasi")}
+      ${row("Pembelian peralatan", -FIN.equipment, "ind")}
+      ${row("Kas bersih dari aktivitas investasi", c.inv, "sum")}
+      ${sec("Arus kas dari aktivitas pendanaan")}
+      ${row("Pengambilan pribadi pemilik (prive)", -FIN.ownerDrawing, "ind")}
+      ${row("Kas bersih dari aktivitas pendanaan", c.fin, "sum")}
+      ${row("Kenaikan (penurunan) kas bersih", c.change, "sum")}
+      ${row("Saldo kas awal periode", FIN.openingCash, "ind")}
+      ${row("Saldo kas akhir periode", c.closing, "grand")}
+    </tbody></table>
+    <p class="muted small" style="margin-top:12px">Data contoh. Untuk penyederhanaan, semua transaksi bulan ini diasumsikan tunai.</p>`;
+  }
+
+  /* ================= RENDER ================= */
+  function pillFor(s) {
+    return { H: `<span class="pill s-hadir">Hadir</span>`, T: `<span class="pill s-telat">Telat</span>`, A: `<span class="pill s-absen">Tidak hadir</span>`,
+             B: `<span class="pill s-wait">Belum absen</span>`, L: `<span class="pill s-libur">Libur</span>` }[s];
+  }
+  function shiftNow(e) {
+    const s = SHIFTS[e.shift];
+    if (isSunday(today)) return "Libur";
+    if (nowMin >= toMin(s.start) && nowMin < toMin(s.end)) return "Sedang bertugas";
+    return nowMin < toMin(s.start) ? "Belum mulai shift" : "Di luar jam shift";
+  }
+
+  function renderDashboard() {
+    const i = income(), c = cashflow();
+    $("k-rev").textContent = rupiah(FIN.revenue);
+    $("k-net").textContent = rupiah(i.net);
+    $("k-cash").textContent = rupiah(c.closing);
+    const present = employees.filter((e) => ["H", "T"].includes(dayStatus(e, today))).length;
+    $("k-present").textContent = `${present}/${employees.length}`;
+    $("k-present-hint").textContent = `${employees.filter((e) => dayStatus(e, today) === "T").length} telat`;
+    $("k-allow").textContent = rupiah(i.allowance);
+    $("k-salary").textContent = rupiah(i.salary);
+    $("dash-attendance").innerHTML = employees.map((e) => {
+      const rec = attendance[e.id][today];
+      return `<tr><td><div class="who">${avatar(e)}<div><div class="name">${e.name}</div><div class="muted small">${e.role} · Shift ${SHIFTS[e.shift].label}</div></div></div></td>
+        <td class="muted">${rec && rec.time ? rec.time : "–"}</td><td class="num">${pillFor(dayStatus(e, today))}</td></tr>`;
+    }).join("");
+  }
+
+  function renderEmployees() {
+    $("emp-table").innerHTML = employees.map((e) => `<tr>
+      <td><div class="who">${avatar(e)}<div class="name">${e.name}</div></div></td>
+      <td>${e.role}</td><td>${shiftText(e)}</td><td>Senin–Sabtu</td><td>${e.phone}</td>
+      <td class="num">${rupiah(e.salary)}</td><td>${shiftNow(e)}</td></tr>`).join("");
+    $("emp-total").textContent = rupiah(totalSalary());
+  }
+
+  function renderAttendance() {
+    $("today-label").textContent = `${DAYS[now.getDay()]}, ${today} ${MONTHS[month]} ${year} · pukul ${fromMin(nowMin)}`;
+    $("att-table").innerHTML = employees.map((e) => {
+      const rec = attendance[e.id][today];
+      const done = rec && rec.time;
+      return `<tr>
+        <td><div class="who">${avatar(e)}<div><div class="name">${e.name}</div><div class="muted small">${e.role}</div></div></div></td>
+        <td>${shiftText(e)}</td>
+        <td>${done ? `<b>${rec.time}</b>` : "–"}</td>
+        <td>${pillFor(dayStatus(e, today))}</td>
+        <td>${isSunday(today) ? `<span class="muted">Libur</span>` : done
+          ? `<button class="btn btn-sm" data-undo="${e.id}">Batalkan</button>`
+          : `<div class="checkin"><input class="input" type="time" id="t-${e.id}" value="${fromMin(Math.min(nowMin, 23 * 60 + 59))}" aria-label="Jam masuk ${e.name}" /><button class="btn btn-sm btn-primary" data-checkin="${e.id}">Absen</button></div>`}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderRekap() {
+    $("rekap-table").innerHTML = employees.map((e) => {
+      const r = recap(e);
+      return `<tr><td><div class="who">${avatar(e)}<div><div class="name">${e.name}</div><div class="muted small">${e.role}</div></div></div></td>
+        <td class="num">${r.H}</td><td class="num">${r.T}</td><td class="num">${r.A}</td>
+        <td class="num">${rupiah(e.allowance)}</td><td class="num"><b>${rupiah(r.total)}</b></td></tr>`;
+    }).join("");
+    $("rekap-total").textContent = rupiah(totalAllowance());
+    $("rekap-days").innerHTML = daysGrid();
+  }
+  function daysGrid() {
+    let h = `<thead><tr><th>Karyawan</th>`;
+    for (let d = 1; d <= today; d++) h += `<th>${d}</th>`;
+    h += `</tr></thead><tbody>`;
+    employees.forEach((e) => {
+      h += `<tr><td>${e.name}</td>`;
+      for (let d = 1; d <= today; d++) { const s = dayStatus(e, d); h += `<td><i class="d ${s}">${s === "B" ? "·" : s}</i></td>`; }
+      h += `</tr>`;
+    });
+    return h + `</tbody>`;
+  }
+
+  function renderAll() {
+    document.querySelectorAll("[data-period]").forEach((el) => (el.textContent = `Periode ${periodText}`));
+    renderDashboard(); renderEmployees(); renderAttendance(); renderRekap();
+    $("report-labarugi").innerHTML = labaRugiHtml();
+    $("report-aruskas").innerHTML = arusKasHtml();
+  }
+
+  /* ================= INTERAKSI ================= */
+  function go(view) {
+    document.querySelectorAll(".nav button[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".nav button[data-view]").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
+  document.addEventListener("click", (e) => { const g = e.target.closest("[data-goto]"); if (g) go(g.dataset.goto); });
+
+  $("att-table").addEventListener("click", (ev) => {
+    const ci = ev.target.closest("[data-checkin]");
+    const un = ev.target.closest("[data-undo]");
+    if (!ci && !un) return;
+    const e = employees.find((x) => x.id === +(ci || un).dataset[ci ? "checkin" : "undo"]);
+    const before = totalAllowance();
+    if (ci) {
+      const t = $("t-" + e.id).value;
+      if (!t) return toast("Isi jam masuk dulu.");
+      attendance[e.id][today] = { time: t };
+    } else {
+      attendance[e.id][today] = { time: null };
+    }
+    renderAll();
+    const diff = totalAllowance() - before;
+    const s = dayStatus(e, today);
+    toast(ci
+      ? `${e.name} absen ${attendance[e.id][today].time} → ${{ H: "Hadir", T: "Telat", A: "Tidak hadir" }[s]}. ${diff ? `Tunjangan bertambah ${rupiah(diff)} dan laporan keuangan ikut diperbarui.` : "Tidak ada tunjangan untuk status ini."}`
+      : `Absen ${e.name} dibatalkan.${diff ? ` Tunjangan berkurang ${rupiah(-diff)}.` : ""}`);
+  });
+
+  /* ================= CETAK PDF ================= */
+  function printHtml(html, pageCss) {
+    $("print-area").innerHTML = html;
+    $("page-style").textContent = `@media print { @page { ${pageCss} } }`;
+    setTimeout(() => window.print(), 50);
+  }
+  window.addEventListener("afterprint", () => { $("print-area").innerHTML = ""; $("page-style").textContent = ""; });
+  document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.print;
+    if (k === "labarugi") return printHtml(`<div class="report">${labaRugiHtml()}</div>`, "size: A4; margin: 15mm;");
+    if (k === "aruskas") return printHtml(`<div class="report">${arusKasHtml()}</div>`, "size: A4; margin: 15mm;");
+    const rows = employees.map((e) => { const r = recap(e); return `<tr><td>${e.name}</td><td>${e.role}</td><td class="num">${r.H}</td><td class="num">${r.T}</td><td class="num">${r.A}</td><td class="num">${rupiah(e.allowance)}</td><td class="num">${rupiah(r.total)}</td></tr>`; }).join("");
+    printHtml(`${head("Rekap Kehadiran Karyawan", `Periode ${periodText}`)}
+      <table class="fin"><thead><tr><th>Nama</th><th>Jabatan</th><th class="num">Hadir</th><th class="num">Telat</th><th class="num">Tidak hadir</th><th class="num">Tunjangan/hari</th><th class="num">Total</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td colspan="6">Total tunjangan kehadiran</td><td class="num">${rupiah(totalAllowance())}</td></tr></tfoot></table>
+      <h3 style="margin:16px 0 6px">Status harian</h3><table class="grid-days">${daysGrid()}</table>
+      <p style="margin-top:8px">H = Hadir, T = Telat, A = Tidak hadir, L = Libur, · = Belum absen</p>`, "size: A4 landscape; margin: 12mm;");
+  }));
+
+  renderAll();
+</script>
+</body>
+</html>

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
-const NAV_IDS = ["experience", "portfolio", "skills", "certificates", "products", "contact"] as const;
+// Urutan harus sama dengan urutan section di app/page.tsx,
+// karena scroll spy membaca section berdasarkan urutan ini.
+const NAV_IDS = ["portfolio", "products", "experience", "skills", "certificates", "contact"] as const;
 type NavId = (typeof NAV_IDS)[number];
 
 // Di halaman utama semua menu scroll ke section.

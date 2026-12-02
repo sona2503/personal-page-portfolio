@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RelasiKu — Demo Aplikasi CRM</title>
+<style>
+  :root {
+    --bg: #f4f4f5;
+    --card: #ffffff;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #4f46e5;
+    --accent-dark: #4338ca;
+    --accent-soft: #e0e7ff;
+    --sidebar: #18181b;
+    --ok: #15803d;   --ok-soft: #dcfce7;
+    --warn: #b45309; --warn-soft: #fef3c7;
+    --bad: #dc2626;  --bad-soft: #fee2e2;
+    --info: #0369a1; --info-soft: #e0f2fe;
+    --wa: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 220px; flex-shrink: 0; background: var(--sidebar); color: #e4e4e7; display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh; }
+  .brand { font-weight: 700; font-size: 19px; padding: 0 10px 22px; color: #fff; }
+  .brand span span { color: #818cf8; }
+  .brand-short { display: none; }
+  .nav button { position: relative; }
+  .nav button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #a1a1aa; cursor: pointer; margin-bottom: 4px; text-align: left; }
+  .nav button:hover { background: #27272a; color: #fff; }
+  .nav button.active { background: #27272a; color: #fff; box-shadow: inset 3px 0 0 #818cf8; }
+  .nav svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav .badge { margin-left: auto; background: #818cf8; color: #18181b; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 7px; }
+  .nav .badge:empty { display: none; }
+  .sidebar .note { margin-top: auto; font-size: 12px; line-height: 1.5; color: #a1a1aa; background: #27272a; padding: 10px 12px; border-radius: 8px; }
+
+  /* ---------- Layout ---------- */
+  main { flex: 1; padding: 24px; min-width: 0; }
+  .blueprint { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border: 1px solid #c7d2fe; color: #312e81; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; line-height: 1.55; }
+  .blueprint svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+  .blueprint b { display: block; margin-bottom: 2px; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 16px; margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
+  .btn:hover { background: #fafafa; }
+  .btn svg { width: 15px; height: 15px; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { background: #d4d4d8; border-color: #d4d4d8; cursor: not-allowed; }
+  .btn-wa { color: var(--wa); border-color: #bbf7d0; }
+  .btn-wa:hover { background: #f0fdf4; }
+  .btn-sm { padding: 4px 10px; font-size: 13px; }
+  .input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; }
+  .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; }
+  label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .field { margin-bottom: 12px; }
+  .error { color: var(--bad); font-size: 13px; min-height: 18px; margin-bottom: 4px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar .input { width: auto; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .tabs button.active { background: var(--text); border-color: var(--text); color: #fff; }
+  .tabs .count { opacity: .65; margin-left: 4px; }
+
+  /* ---------- Badges ---------- */
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st-prospek   { background: #f4f4f5; color: #52525b; }
+  .st-dihubungi { background: var(--info-soft); color: var(--info); }
+  .st-meeting   { background: #f3e8ff; color: #7e22ce; }
+  .st-negosiasi { background: var(--warn-soft); color: var(--warn); }
+  .st-deal      { background: var(--ok-soft); color: var(--ok); }
+  .pr-tinggi { background: var(--bad-soft); color: var(--bad); }
+  .pr-sedang { background: var(--warn-soft); color: var(--warn); }
+  .pr-rendah { background: #f4f4f5; color: #52525b; }
+  .tk-baru     { background: var(--bad-soft); color: var(--bad); }
+  .tk-diproses { background: var(--warn-soft); color: var(--warn); }
+  .tk-selesai  { background: var(--ok-soft); color: var(--ok); }
+
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .who .name { font-weight: 600; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: #fafafa; }
+  td.right, th.right { text-align: right; }
+  tbody tr:hover { background: #fafafa; }
+
+  /* ---------- Modal detail pelanggan ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(24,24,27,.5); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; z-index: 20; }
+  .overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 920px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .modal-head .avatar { width: 46px; height: 46px; font-size: 16px; }
+  .modal-head h2 { margin: 0; font-size: 18px; }
+  .close { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 8px; }
+  .modal-body { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px; }
+  .info dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px 10px; margin-bottom: 14px; }
+  .info dt { color: var(--muted); }
+  .info dd { font-weight: 500; word-break: break-word; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin: 4px 0 10px; }
+  .mini-list { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 14px; }
+  .mini-list > div { padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+  .mini-list > div:last-child { border-bottom: 0; }
+
+  .timeline { list-style: none; position: relative; margin-top: 4px; }
+  .timeline::before { content: ""; position: absolute; left: 15px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .timeline li { position: relative; padding: 0 0 16px 44px; }
+  .timeline .dot { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; }
+  .timeline .dot svg { width: 15px; height: 15px; }
+  .timeline .t-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .timeline .t-label { font-weight: 600; }
+  .timeline .t-note { color: #3f3f46; margin-top: 2px; line-height: 1.5; }
+  .add-activity { background: #fafafa; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 18px; }
+  .add-activity .row { display: grid; grid-template-columns: 170px 1fr auto; gap: 8px; }
+
+  /* ---------- Pengingat ---------- */
+  .grid-side { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .rem { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--accent); }
+  .rem.late { border-left-color: var(--bad); }
+  .rem.today { border-left-color: var(--warn); }
+  .rem.done { opacity: .6; border-left-color: var(--ok); }
+  .rem.done .rem-title { text-decoration: line-through; }
+  .rem-title { font-weight: 600; line-height: 1.4; }
+  .rem-note { color: var(--muted); line-height: 1.5; }
+  .rem-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .due { font-size: 12px; font-weight: 600; }
+  .due.late { color: var(--bad); }
+  .due.today { color: var(--warn); }
+  .empty { color: var(--muted); text-align: center; padding: 32px 0; border: 1px dashed var(--line); border-radius: 12px; background: #fff; }
+
+  /* ---------- Marketing ---------- */
+  .grid-2 { display: grid; grid-template-columns: 400px 1fr; gap: 18px; align-items: start; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { border: 1px dashed #a5b4fc; background: #fff; color: var(--accent); border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .hint code { background: var(--accent-soft); color: var(--accent-dark); padding: 1px 5px; border-radius: 4px; }
+  .preview { background: #e7f8ee; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .bubble { background: #fff; border-radius: 10px 10px 10px 2px; padding: 10px 12px; line-height: 1.5; white-space: pre-wrap; box-shadow: 0 1px 1px rgba(0,0,0,.06); max-width: 100%; }
+  .bubble .time { display: block; text-align: right; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; display: none; }
+  .progress div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+  /* ---------- Tiket ---------- */
+  .tickets { display: flex; flex-direction: column; gap: 12px; }
+  .ticket { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 1fr 260px; gap: 16px; }
+  .ticket-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .ticket-no { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+  .ticket-subject { font-weight: 600; font-size: 15px; }
+  .ticket-body { color: #3f3f46; line-height: 1.55; margin: 6px 0 8px; }
+  .ticket-side { border-left: 1px solid var(--line); padding-left: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .ticket-side .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 30; max-width: 360px; line-height: 1.45; }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1080px) {
+    .grid-side, .grid-2 { grid-template-columns: 1fr; }
+    .modal-body { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    /* Sidebar tetap di kiri, menyempit jadi ikon saja */
+    .sidebar { width: 64px; padding: 16px 8px; }
+    .brand { padding: 0 0 18px; text-align: center; font-size: 17px; }
+    .brand-full { display: none; }
+    .brand-short { display: inline; }
+    .nav button { justify-content: center; padding: 11px 0; }
+    .nav button .label { display: none; }
+    .nav svg { width: 20px; height: 20px; }
+    .nav .badge { position: absolute; top: 3px; right: 6px; font-size: 10px; padding: 0 5px; }
+    .sidebar .note { display: none; }
+    main { padding: 16px 12px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .ticket { grid-template-columns: 1fr; }
+    .ticket-side { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
+    .add-activity .row { grid-template-columns: 1fr; }
+    .overlay { padding: 0; }
+    .modal { border-radius: 0; min-height: 100vh; }
+    .cards { grid-template-columns: 1fr; }
+  }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-full">Relasi<span>Ku</span></span><span class="brand-short">R<span>K</span></span></div>
+    <nav class="nav">
+      <button class="active" data-view="pelanggan" title="Data Pelanggan" aria-label="Data Pelanggan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="label">Data Pelanggan</span>
+      </button>
+      <button data-view="pengingat" title="Pengingat" aria-label="Pengingat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="label">Pengingat</span> <span class="badge" id="badge-rem"></span>
+      </button>
+      <button data-view="marketing" title="Marketing" aria-label="Marketing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5.9V19a1.8 1.8 0 01-3.4.8l-2.2-6.3M18 13a3 3 0 100-6M5.4 13.5A4 4 0 017 6h1.8c4 0 7.5-1.2 9.2-3v16c-1.7-1.8-5.1-3-9.2-3H7a4 4 0 01-1.6-.5z"/></svg>
+        <span class="label">Marketing</span>
+      </button>
+      <button data-view="tiket" title="Tiket Keluhan" aria-label="Tiket Keluhan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+        <span class="label">Tiket Keluhan</span> <span class="badge" id="badge-tk"></span>
+      </button>
+    </nav>
+    <div class="note">Mode demo: semua data kembali ke awal saat halaman dimuat ulang.</div>
+  </aside>
+
+  <main>
+    <div class="blueprint" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div>
+        <b>Ini blueprint aplikasi CRM dengan data contoh.</b>
+        Aplikasi CRM mengikuti kebutuhan bisnis Anda: tahapan pipeline, kanal komunikasi (WhatsApp, telepon, email), jenis pengingat, kategori keluhan, hak akses tim sales, hingga laporan dapat disesuaikan dan diintegrasikan dengan sistem yang sudah Anda pakai.
+      </div>
+    </div>
+
+    <!-- ================= DATA PELANGGAN ================= -->
+    <section class="view active" id="view-pelanggan">
+      <div class="page-head">
+        <div>
+          <h1>Data Pelanggan</h1>
+          <p class="sub">Semua prospek dan pelanggan beserta riwayat interaksinya.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="card stat"><div class="label">Total pelanggan</div><div class="value" id="s-total">0</div></div>
+        <div class="card stat"><div class="label">Prospek aktif</div><div class="value" id="s-active">0</div></div>
+        <div class="card stat"><div class="label">Sudah deal</div><div class="value" id="s-deal">0</div></div>
+        <div class="card stat"><div class="label">Tiket terbuka</div><div class="value" id="s-ticket">0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="c-search" placeholder="Cari nama atau perusahaan..." style="flex:1;min-width:200px" />
+          <select class="input" id="c-filter" aria-label="Filter status"></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pelanggan</th><th>Kontak</th><th>Status</th><th>Interaksi terakhir</th><th></th></tr>
+            </thead>
+            <tbody id="customer-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PENGINGAT ================= -->
+    <section class="view" id="view-pengingat">
+      <div class="page-head">
+        <div>
+          <h1>Pengingat</h1>
+          <p class="sub">Tugas follow-up supaya tidak ada pelanggan yang terlupakan.</p>
+        </div>
+      </div>
+
+      <div class="grid-side">
+        <div>
+          <div class="tabs" id="rem-tabs"></div>
+          <div class="cards" id="rem-list"></div>
+        </div>
+
+        <form class="card" id="rem-form" novalidate>
+          <h2>Tambah Pengingat</h2>
+          <div class="field">
+            <label for="r-customer">Pelanggan</label>
+            <select class="input" id="r-customer"></select>
+          </div>
+          <div class="field">
+            <label for="r-type">Tugas</label>
+            <select class="input" id="r-type"></select>
+          </div>
+          <div class="field">
+            <label for="r-note">Catatan</label>
+            <input class="input" id="r-note" placeholder="Contoh: tanyakan keputusan penawaran" />
+          </div>
+          <div class="field">
+            <label for="r-date">Tanggal</label>
+            <input class="input" id="r-date" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" />
+          </div>
+          <div class="error" id="rem-error"></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Simpan Pengingat</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= MARKETING ================= -->
+    <section class="view" id="view-marketing">
+      <div class="page-head">
+        <div>
+          <h1>Marketing</h1>
+          <p class="sub">Buat promosi lalu kirim pesannya ke pelanggan sekaligus.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <form class="card" id="promo-form" novalidate>
+          <h2>Buat Promosi</h2>
+          <div class="chips">
+            <span class="muted small" style="align-self:center">Contoh:</span>
+            <button type="button" class="chip" data-tpl="0">Promo akhir tahun</button>
+            <button type="button" class="chip" data-tpl="1">Undangan demo</button>
+            <button type="button" class="chip" data-tpl="2">Terima kasih</button>
+          </div>
+          <div class="field">
+            <label for="m-title">Judul promosi</label>
+            <input class="input" id="m-title" placeholder="Contoh: Diskon Akhir Tahun 20%" />
+          </div>
+          <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label for="m-channel">Kanal</label>
+              <select class="input" id="m-channel">
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
+            <div>
+              <label for="m-target">Kirim ke</label>
+              <select class="input" id="m-target"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-message">Isi pesan</label>
+            <textarea class="input" id="m-message" rows="5" placeholder="Halo {nama}, ..."></textarea>
+            <p class="hint">Tulis <code>{nama}</code> dan <code>{perusahaan}</code>, nanti otomatis diganti untuk setiap pelanggan.</p>
+          </div>
+
+          <div class="section-title">Pratinjau</div>
+          <div class="preview"><div class="bubble" id="m-preview"></div></div>
+
+          <div class="error" id="promo-error"></div>
+          <button class="btn btn-primary" type="submit" id="btn-send" style="width:100%;justify-content:center">Kirim</button>
+          <div class="progress" id="send-progress"><div></div></div>
+        </form>
+
+        <div class="card">
+          <h2>Riwayat Kampanye</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Promosi</th><th>Kanal</th><th>Target</th><th class="right">Terkirim</th><th>Tanggal</th></tr></thead>
+              <tbody id="campaign-table"></tbody>
+            </table>
+          </div>
+          <p class="muted small" style="margin-top:12px">Setiap pesan yang terkirim juga tercatat di riwayat interaksi masing-masing pelanggan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TIKET ================= -->
+    <section class="view" id="view-tiket">
+      <div class="page-head">
+        <div>
+          <h1>Tiket Keluhan</h1>
+          <p class="sub">Keluhan pelanggan beserta kontaknya, supaya bisa langsung ditindaklanjuti.</p>
+        </div>
+      </div>
+      <div class="tabs" id="tk-tabs"></div>
+      <div class="tickets" id="ticket-list"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= MODAL DETAIL ================= -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="d-name">
+    <div class="modal-head">
+      <div class="who">
+        <div class="avatar" id="d-avatar"></div>
+        <div>
+          <h2 id="d-name"></h2>
+          <div class="muted" id="d-company"></div>
+        </div>
+      </div>
+      <button class="close" id="btn-close" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="info">
+        <div class="quick">
+          <button class="btn btn-sm btn-wa" data-quick="wa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.4-4 8-9 8a9.9 9.9 0 01-4.3-.9L3 20l1.4-3.7A7.5 7.5 0 013 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>WhatsApp
+          </button>
+          <button class="btn btn-sm" data-quick="call">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 012-2h3.3a1 1 0 01.9.7l1.5 4.5a1 1 0 01-.5 1.2l-2.3 1.1a11 11 0 005.5 5.5l1.1-2.3a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.7.9V19a2 2 0 01-2 2h-1C9.7 21 3 14.3 3 6V5z"/></svg>Telepon
+          </button>
+          <button class="btn btn-sm" data-quick="reminder">+ Pengingat</button>
+        </div>
+        <dl>
+          <dt>Telepon</dt><dd id="d-phone"></dd>
+          <dt>Email</dt><dd id="d-email"></dd>
+          <dt>Alamat</dt><dd id="d-address"></dd>
+          <dt>Sumber</dt><dd id="d-source"></dd>
+          <dt>Sales</dt><dd id="d-sales"></dd>
+          <dt>Nilai deal</dt><dd id="d-value"></dd>
+        </dl>
+        <div class="field">
+          <label for="d-status">Status pipeline</label>
+          <select class="input" id="d-status"></select>
+        </div>
+        <div class="section-title">Pengingat aktif</div>
+        <div class="mini-list" id="d-reminders"></div>
+        <div class="section-title">Tiket keluhan</div>
+        <div class="mini-list" id="d-tickets"></div>
+      </div>
+
+      <div>
+        <form class="add-activity" id="activity-form" novalidate>
+          <label for="a-type">Catat aktivitas baru</label>
+          <div class="row">
+            <select class="input" id="a-type"></select>
+            <input class="input" id="a-note" placeholder="Hasil atau catatan singkat..." />
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+          <div class="error" id="activity-error" style="margin:6px 0 0;min-height:0"></div>
+        </form>
+        <div class="section-title">Riwayat interaksi</div>
+        <ul class="timeline" id="d-timeline"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ================= KONFIGURASI ================= */
+  const STATUSES = [
+    { key: "prospek", label: "Prospek" },
+    { key: "dihubungi", label: "Dihubungi" },
+    { key: "meeting", label: "Meeting" },
+    { key: "negosiasi", label: "Negosiasi" },
+    { key: "deal", label: "Deal" },
+  ];
+  const ICON = {
+    chat: '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.4-4 8-9 8a9.9 9.9 0 01-4.3-.9L3 20l1.4-3.7A7.5 7.5 0 013 12c0-4.4 4-8 9-8s9 3.6 9 8z"/>',
+    phone: '<path d="M3 5a2 2 0 012-2h3.3a1 1 0 01.9.7l1.5 4.5a1 1 0 01-.5 1.2l-2.3 1.1a11 11 0 005.5 5.5l1.1-2.3a1 1 0 011.2-.5l4.5 1.5a1 1 0 01.7.9V19a2 2 0 01-2 2h-1C9.7 21 3 14.3 3 6V5z"/>',
+    mail: '<path d="M3 8l7.9 5.3a2 2 0 002.2 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+    calendar: '<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
+    users: '<path d="M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a3 3 0 015.4-1.8M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
+    check: '<path d="M5 13l4 4L19 7"/>',
+    note: '<path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.4-9.4a2 2 0 112.8 2.8L11.8 15H9v-2.8l8.6-8.6z"/>',
+    megaphone: '<path d="M11 5.9V19a1.8 1.8 0 01-3.4.8l-2.2-6.3M18 13a3 3 0 100-6M5.4 13.5A4 4 0 017 6h1.8c4 0 7.5-1.2 9.2-3v16c-1.7-1.8-5.1-3-9.2-3H7a4 4 0 01-1.6-.5z"/>',
+    ticket: '<path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>',
+    bell: '<path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>',
+  };
+  const ACTIVITY = {
+    wa:      { label: "Sudah di-WhatsApp", icon: "chat", bg: "#dcfce7", fg: "#15803d", manual: true },
+    call:    { label: "Sudah ditelepon", icon: "phone", bg: "#e0f2fe", fg: "#0369a1", manual: true },
+    nocall:  { label: "Telepon tidak diangkat", icon: "phone", bg: "#f4f4f5", fg: "#71717a", manual: true },
+    email:   { label: "Email terkirim", icon: "mail", bg: "#e0e7ff", fg: "#4338ca", manual: true },
+    agree:   { label: "Setuju ingin bertemu", icon: "calendar", bg: "#f3e8ff", fg: "#7e22ce", manual: true },
+    meeting: { label: "Meeting selesai", icon: "users", bg: "#fae8ff", fg: "#a21caf", manual: true },
+    offer:   { label: "Penawaran dikirim", icon: "mail", bg: "#fef3c7", fg: "#b45309", manual: true },
+    deal:    { label: "Deal / setuju kerja sama", icon: "check", bg: "#dcfce7", fg: "#15803d", manual: true },
+    note:    { label: "Catatan", icon: "note", bg: "#f4f4f5", fg: "#52525b", manual: true },
+    promo:   { label: "Pesan promosi terkirim", icon: "megaphone", bg: "#e0e7ff", fg: "#4f46e5" },
+    ticket:  { label: "Tiket keluhan", icon: "ticket", bg: "#fee2e2", fg: "#dc2626" },
+    reminder:{ label: "Pengingat selesai", icon: "bell", bg: "#fef3c7", fg: "#b45309" },
+    status:  { label: "Status diperbarui", icon: "check", bg: "#f4f4f5", fg: "#52525b" },
+  };
+  const TASKS = [
+    { key: "wa", label: "Hubungi via WhatsApp" },
+    { key: "call", label: "Telepon" },
+    { key: "offer", label: "Kirim penawaran" },
+    { key: "meeting", label: "Meeting" },
+    { key: "followup", label: "Follow-up" },
+  ];
+  const TEMPLATES = [
+    { title: "Diskon Akhir Tahun 20%", target: "all", message: "Halo {nama}, terima kasih sudah bersama kami sepanjang tahun ini 🙏\n\nKhusus untuk {perusahaan}, ada diskon 20% untuk semua paket sampai 31 Desember. Balas pesan ini untuk info lebih lanjut ya." },
+    { title: "Undangan Demo Produk", target: "active", message: "Halo {nama}, kami ingin mengundang tim {perusahaan} untuk demo produk gratis selama 30 menit minggu ini. Kapan waktu yang paling pas untuk Anda?" },
+    { title: "Terima Kasih Pelanggan", target: "deal", message: "Halo {nama}, terima kasih sudah mempercayakan kebutuhan {perusahaan} kepada kami. Kalau ada kendala, tim kami siap membantu kapan saja." },
+  ];
+  const COLORS = ["#4f46e5", "#0f766e", "#b45309", "#be185d", "#0369a1", "#7e22ce"];
+
+  /* ================= DATA DEMO (hilang saat refresh) ================= */
+  const at = (daysAgo, h, m) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(h, m, 0, 0); return d; };
+  const day = (offset) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return d; };
+
+  let customers = [
+    {
+      id: 1, name: "Budi Santoso", company: "CV Maju Jaya", phone: "0812-0000-1101", email: "budi@majujaya.contoh",
+      address: "Jl. Magelang Km 5, Sleman", source: "Instagram", sales: "Rina", status: "negosiasi", value: 45000000,
+      history: [
+        { type: "note", note: "Lead masuk dari DM Instagram, tertarik paket sistem gudang.", date: at(9, 10, 12) },
+        { type: "wa", note: "Kirim perkenalan dan katalog. Dibalas, minta ditelepon.", date: at(8, 13, 30) },
+        { type: "call", note: "Ngobrol 15 menit soal kebutuhan stok 3 gudang.", date: at(6, 10, 0) },
+        { type: "agree", note: "Setuju bertemu di kantor CV Maju Jaya hari Senin.", date: at(6, 10, 20) },
+        { type: "meeting", note: "Presentasi solusi ke pemilik dan kepala gudang.", date: at(3, 14, 0) },
+        { type: "offer", note: "Penawaran Rp45.000.000 dikirim lewat email.", date: at(1, 16, 45) },
+      ],
+    },
+    {
+      id: 2, name: "Siti Rahmawati", company: "Toko Kue Melati", phone: "0812-0000-1102", email: "siti@kuemelati.contoh",
+      address: "Jl. Kaliurang Km 7, Sleman", source: "Referensi pelanggan", sales: "Rina", status: "deal", value: 12000000,
+      history: [
+        { type: "wa", note: "Dikenalkan oleh pelanggan lama, langsung minta demo.", date: at(30, 9, 5) },
+        { type: "agree", note: "Setuju demo di toko hari Kamis.", date: at(29, 9, 40) },
+        { type: "meeting", note: "Demo aplikasi kasir dan laporan penjualan.", date: at(26, 15, 0) },
+        { type: "deal", note: "Kontrak 12 bulan disetujui, Rp12.000.000.", date: at(21, 11, 0) },
+        { type: "call", note: "Cek kepuasan setelah 2 minggu pemakaian. Puas.", date: at(5, 10, 30) },
+      ],
+    },
+    {
+      id: 3, name: "Andi Pratama", company: "PT Sinar Logistik", phone: "0812-0000-1103", email: "andi@sinarlogistik.contoh",
+      address: "Jl. Ring Road Utara No. 12, Yogyakarta", source: "Website", sales: "Dimas", status: "dihubungi", value: 0,
+      history: [
+        { type: "note", note: "Mengisi formulir kontak di website.", date: at(4, 8, 50) },
+        { type: "nocall", note: "Ditelepon 2 kali, belum diangkat.", date: at(3, 10, 15) },
+        { type: "wa", note: "Dibalas lewat WA, minta brosur dan daftar harga.", date: at(2, 19, 20) },
+      ],
+    },
+    {
+      id: 4, name: "Dewi Lestari", company: "Klinik Sehat Sentosa", phone: "0812-0000-1104", email: "dewi@sehatsentosa.contoh",
+      address: "Jl. Parangtritis Km 3, Bantul", source: "Pameran", sales: "Dimas", status: "meeting", value: 30000000,
+      history: [
+        { type: "note", note: "Bertemu di stan pameran UMKM, tukar kartu nama.", date: at(12, 13, 0) },
+        { type: "call", note: "Butuh sistem antrean dan rekam pasien sederhana.", date: at(10, 9, 30) },
+        { type: "email", note: "Kirim profil perusahaan dan contoh tampilan.", date: at(9, 14, 10) },
+        { type: "agree", note: "Setuju meeting di klinik besok pukul 10.00.", date: at(1, 11, 0) },
+      ],
+    },
+    {
+      id: 5, name: "Rudi Hartono", company: "Kopi Nusantara", phone: "0812-0000-1105", email: "rudi@kopinusantara.contoh",
+      address: "Jl. Prawirotaman No. 8, Yogyakarta", source: "Instagram", sales: "Rina", status: "prospek", value: 0,
+      history: [
+        { type: "note", note: "Lead baru dari komentar Instagram, tanya aplikasi kasir.", date: at(0, 8, 15) },
+      ],
+    },
+  ];
+
+  let reminders = [
+    { id: 1, customerId: 3, task: "call", note: "Telepon ulang, tanyakan apakah brosur sudah dibaca.", due: day(-1), done: false },
+    { id: 2, customerId: 1, task: "followup", note: "Tanyakan keputusan atas penawaran yang dikirim kemarin.", due: day(0), done: false },
+    { id: 3, customerId: 5, task: "wa", note: "Kenalan dan kirim katalog aplikasi kasir.", due: day(0), done: false },
+    { id: 4, customerId: 4, task: "meeting", note: "Meeting di klinik pukul 10.00, bawa laptop demo.", due: day(1), done: false },
+    { id: 5, customerId: 2, task: "call", note: "Cek kepuasan bulanan dan tawarkan fitur laporan stok.", due: day(7), done: false },
+    { id: 6, customerId: 1, task: "offer", note: "Kirim penawaran harga ke email.", due: day(-1), done: true },
+  ];
+
+  let tickets = [
+    { id: 1, no: "TK-0042", customerId: 2, subject: "Laporan tidak bisa diekspor ke Excel", body: "Sejak kemarin tombol ekspor laporan penjualan tidak merespons. Laporan dibutuhkan untuk tutup buku akhir bulan.", priority: "tinggi", status: "baru", date: at(0, 9, 20) },
+    { id: 2, no: "TK-0041", customerId: 1, subject: "Invoice uang muka belum diterima", body: "Sudah transfer DP minggu lalu, tapi invoice dan bukti terima belum dikirim ke email.", priority: "sedang", status: "diproses", date: at(1, 15, 5) },
+    { id: 3, no: "TK-0040", customerId: 4, subject: "Respons admin lambat", body: "Chat ke admin baru dibalas keesokan harinya. Mohon ada kontak yang bisa dihubungi saat jam kerja.", priority: "sedang", status: "baru", date: at(2, 11, 40) },
+    { id: 4, no: "TK-0039", customerId: 2, subject: "Minta tambah akun kasir", body: "Ada karyawan baru, minta dibuatkan satu akun kasir tambahan.", priority: "rendah", status: "selesai", date: at(6, 10, 0) },
+  ];
+
+  let campaigns = [
+    { title: "Undangan Demo Gratis", channel: "WhatsApp", target: "Semua pelanggan", sent: 0, date: at(5, 9, 0) },
+  ];
+
+  let nextIds = { reminder: 7, ticket: 43 };
+  let currentId = null;
+  let custFilter = "all";
+  let remTab = "open";
+  let tkTab = "open";
+
+  /* ================= HELPERS ================= */
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rupiah = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+  const fmtDate = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const findCustomer = (id) => customers.find((c) => c.id === id);
+  const statusLabel = (k) => STATUSES.find((s) => s.key === k).label;
+  const taskLabel = (k) => TASKS.find((t) => t.key === k).label;
+  const initials = (name) => name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const color = (id) => COLORS[(id - 1) % COLORS.length];
+  const avatar = (c) => `<div class="avatar" style="background:${color(c.id)}">${esc(initials(c.name))}</div>`;
+  const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICON[name]}</svg>`;
+  const dayDiff = (d) => { const a = new Date(d); a.setHours(0, 0, 0, 0); return Math.round((a - day(0)) / 86400000); };
+
+  function relative(d) {
+    const diff = -dayDiff(d);
+    if (diff === 0) return `Hari ini, ${fmtTime(d)}`;
+    if (diff === 1) return `Kemarin, ${fmtTime(d)}`;
+    if (diff < 7) return `${diff} hari lalu`;
+    return fmtDate(d);
+  }
+  function dueInfo(r) {
+    if (r.done) return { cls: "done", text: "Selesai" };
+    const diff = dayDiff(r.due);
+    if (diff < 0) return { cls: "late", text: `Terlambat ${-diff} hari` };
+    if (diff === 0) return { cls: "today", text: "Hari ini" };
+    if (diff === 1) return { cls: "", text: "Besok" };
+    return { cls: "", text: fmtDate(r.due) };
+  }
+  function parseDate(str) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str.trim());
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    if (d.getDate() !== +m[1] || d.getMonth() !== +m[2] - 1) return null;
+    return d;
+  }
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function logActivity(customerId, type, note) {
+    findCustomer(customerId).history.push({ type, note, date: new Date() });
+  }
+  const lastActivity = (c) => c.history.reduce((a, b) => (b.date > a.date ? b : a));
+  const openTickets = () => tickets.filter((t) => t.status !== "selesai");
+
+  /* ================= NAVIGASI ================= */
+  function go(view) {
+    document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".nav button").forEach((btn) => btn.addEventListener("click", () => go(btn.dataset.view)));
+
+  function renderAll() {
+    renderCustomers();
+    renderReminders();
+    renderTickets();
+    renderCampaigns();
+    renderPreview();
+    if (currentId) renderDetail();
+    $("badge-rem").textContent = reminders.filter((r) => !r.done && dayDiff(r.due) <= 0).length || "";
+    $("badge-tk").textContent = tickets.filter((t) => t.status === "baru").length || "";
+  }
+
+  /* ================= DATA PELANGGAN ================= */
+  $("c-filter").innerHTML = `<option value="all">Semua status</option>` + STATUSES.map((s) => `<option value="${s.key}">${s.label}</option>`).join("");
+  $("c-filter").addEventListener("change", (e) => { custFilter = e.target.value; renderCustomers(); });
+  $("c-search").addEventListener("input", renderCustomers);
+
+  function renderCustomers() {
+    $("s-total").textContent = customers.length;
+    $("s-active").textContent = customers.filter((c) => c.status !== "deal").length;
+    $("s-deal").textContent = customers.filter((c) => c.status === "deal").length;
+    $("s-ticket").textContent = openTickets().length;
+
+    const q = $("c-search").value.trim().toLowerCase();
+    const list = customers.filter((c) =>
+      (custFilter === "all" || c.status === custFilter) &&
+      (c.name.toLowerCase().includes(q) || c.company.toLowerCase().includes(q)));
+
+    $("customer-table").innerHTML = list.length
+      ? list.map((c) => {
+          const last = lastActivity(c);
+          return `<tr>
+            <td><div class="who">${avatar(c)}<div><div class="name">${esc(c.name)}</div><div class="muted small">${esc(c.company)}</div></div></div></td>
+            <td>${esc(c.phone)}<div class="muted small">${esc(c.email)}</div></td>
+            <td><span class="pill st-${c.status}">${statusLabel(c.status)}</span></td>
+            <td>${ACTIVITY[last.type].label}<div class="muted small">${relative(last.date)}</div></td>
+            <td class="right"><button class="btn btn-sm" data-detail="${c.id}">Detail</button></td>
+          </tr>`;
+        }).join("")
+      : `<tr><td colspan="5" class="muted">Tidak ada pelanggan yang cocok.</td></tr>`;
+  }
+
+  /* Tombol "Detail" di mana pun membuka modal pelanggan */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-detail]");
+    if (btn) openDetail(+btn.dataset.detail);
+  });
+
+  /* ================= MODAL DETAIL ================= */
+  $("d-status").innerHTML = STATUSES.map((s) => `<option value="${s.key}">${s.label}</option>`).join("");
+  $("a-type").innerHTML = Object.entries(ACTIVITY).filter(([, a]) => a.manual).map(([k, a]) => `<option value="${k}">${a.label}</option>`).join("");
+
+  function openDetail(id) {
+    currentId = id;
+    $("activity-form").reset();
+    $("activity-error").textContent = "";
+    renderDetail();
+    $("overlay").classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+  function closeDetail() {
+    currentId = null;
+    $("overlay").classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  $("btn-close").addEventListener("click", closeDetail);
+  $("overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeDetail(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && currentId) closeDetail(); });
+
+  function renderDetail() {
+    const c = findCustomer(currentId);
+    $("d-avatar").textContent = initials(c.name);
+    $("d-avatar").style.background = color(c.id);
+    $("d-name").textContent = c.name;
+    $("d-company").textContent = c.company;
+    $("d-phone").textContent = c.phone;
+    $("d-email").textContent = c.email;
+    $("d-address").textContent = c.address;
+    $("d-source").textContent = c.source;
+    $("d-sales").textContent = c.sales;
+    $("d-value").textContent = c.value ? rupiah(c.value) : "-";
+    $("d-status").value = c.status;
+
+    const rems = reminders.filter((r) => r.customerId === c.id && !r.done);
+    $("d-reminders").innerHTML = rems.length
+      ? rems.map((r) => `<div><b>${taskLabel(r.task)}</b> · <span class="due ${dueInfo(r).cls}">${dueInfo(r).text}</span><div class="muted">${esc(r.note)}</div></div>`).join("")
+      : `<div class="muted">Tidak ada pengingat aktif.</div>`;
+
+    const tks = tickets.filter((t) => t.customerId === c.id);
+    $("d-tickets").innerHTML = tks.length
+      ? tks.map((t) => `<div><span class="pill tk-${t.status}">${cap(t.status)}</span> ${esc(t.subject)}</div>`).join("")
+      : `<div class="muted">Belum ada keluhan.</div>`;
+
+    const items = [...c.history].sort((a, b) => b.date - a.date);
+    $("d-timeline").innerHTML = items.map((h) => {
+      const a = ACTIVITY[h.type];
+      return `<li>
+        <span class="dot" style="background:${a.bg};color:${a.fg}">${svg(a.icon)}</span>
+        <div class="t-head"><span class="t-label">${a.label}</span><span class="muted small">${fmtDate(h.date)} · ${fmtTime(h.date)}</span></div>
+        ${h.note ? `<div class="t-note">${esc(h.note)}</div>` : ""}
+      </li>`;
+    }).join("");
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  $("d-status").addEventListener("change", (e) => {
+    const c = findCustomer(currentId);
+    const from = statusLabel(c.status);
+    c.status = e.target.value;
+    logActivity(c.id, c.status === "deal" ? "deal" : "status", `Status: ${from} → ${statusLabel(c.status)}`);
+    renderAll();
+    toast(`Status ${c.name} diubah ke ${statusLabel(c.status)}`);
+  });
+
+  $("activity-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const type = $("a-type").value;
+    const note = $("a-note").value.trim();
+    if (type === "note" && !note) return ($("activity-error").textContent = "Isi catatannya dulu.");
+    logActivity(currentId, type, note);
+    $("activity-form").reset();
+    $("activity-error").textContent = "";
+    renderAll();
+    toast("Aktivitas tersimpan di riwayat");
+  });
+
+  document.querySelectorAll("[data-quick]").forEach((btn) => btn.addEventListener("click", () => {
+    const c = findCustomer(currentId);
+    const q = btn.dataset.quick;
+    if (q === "wa") {
+      logActivity(c.id, "wa", "Dihubungi lewat tombol WhatsApp.");
+      toast(`Demo: di aplikasi asli tombol ini langsung membuka chat WhatsApp ke ${c.phone}.`);
+    } else if (q === "call") {
+      logActivity(c.id, "call", "Dihubungi lewat tombol Telepon.");
+      toast(`Demo: di aplikasi asli tombol ini langsung menelepon ${c.phone}.`);
+    } else {
+      $("r-customer").value = c.id;
+      closeDetail();
+      go("pengingat");
+      $("r-note").focus();
+      return;
+    }
+    renderAll();
+  }));
+
+  /* ================= PENGINGAT ================= */
+  function fillCustomerSelect() {
+    $("r-customer").innerHTML = customers.map((c) => `<option value="${c.id}">${esc(c.name)} — ${esc(c.company)}</option>`).join("");
+  }
+  $("r-type").innerHTML = TASKS.map((t) => `<option value="${t.key}">${t.label}</option>`).join("");
+  $("r-date").value = fmtDate(day(0));
+  $("r-date").addEventListener("input", (e) => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 8);
+    e.target.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+  });
+
+  const REM_TABS = [
+    { key: "open", label: "Belum selesai", test: (r) => !r.done },
+    { key: "today", label: "Hari ini", test: (r) => !r.done && dayDiff(r.due) === 0 },
+    { key: "late", label: "Terlambat", test: (r) => !r.done && dayDiff(r.due) < 0 },
+    { key: "done", label: "Selesai", test: (r) => r.done },
+  ];
+
+  function renderReminders() {
+    $("rem-tabs").innerHTML = REM_TABS.map((t) =>
+      `<button class="${t.key === remTab ? "active" : ""}" data-remtab="${t.key}">${t.label}<span class="count">${reminders.filter(t.test).length}</span></button>`).join("");
+    const tab = REM_TABS.find((t) => t.key === remTab);
+    const list = reminders.filter(tab.test).sort((a, b) => a.done - b.done || a.due - b.due);
+    $("rem-list").innerHTML = list.length
+      ? list.map((r) => {
+          const c = findCustomer(r.customerId);
+          const due = dueInfo(r);
+          return `<div class="rem ${due.cls}">
+            <div class="who">${avatar(c)}<div class="rem-title">${taskLabel(r.task)}: ${esc(c.name)}<div class="muted small" style="font-weight:400">${esc(c.company)}</div></div></div>
+            <div class="rem-note">${esc(r.note || "-")}</div>
+            <div class="rem-foot">
+              <span class="due ${due.cls}">${due.text}</span>
+              <span style="display:flex;gap:6px">
+                <button class="btn btn-sm" data-detail="${c.id}">Pelanggan</button>
+                ${r.done ? "" : `<button class="btn btn-sm btn-primary" data-done="${r.id}">Selesai</button>`}
+              </span>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="empty" style="grid-column:1/-1">Tidak ada pengingat di sini.</div>`;
+  }
+
+  $("rem-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-remtab]");
+    if (b) { remTab = b.dataset.remtab; renderReminders(); }
+  });
+  $("rem-list").addEventListener("click", (e) => {
+    const id = +e.target.dataset.done;
+    if (!id) return;
+    const r = reminders.find((x) => x.id === id);
+    r.done = true;
+    logActivity(r.customerId, "reminder", `${taskLabel(r.task)} — ${r.note}`);
+    renderAll();
+    toast("Pengingat ditandai selesai dan tercatat di riwayat pelanggan");
+  });
+
+  $("rem-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const due = parseDate($("r-date").value);
+    if (!due) return ($("rem-error").textContent = "Tanggal tidak valid. Gunakan format dd/mm/yyyy.");
+    reminders.push({ id: nextIds.reminder++, customerId: +$("r-customer").value, task: $("r-type").value, note: $("r-note").value.trim(), due, done: false });
+    $("rem-error").textContent = "";
+    $("r-note").value = "";
+    $("r-date").value = fmtDate(day(0));
+    remTab = "open";
+    renderAll();
+    toast("Pengingat ditambahkan");
+  });
+
+  /* ================= MARKETING ================= */
+  const TARGETS = [
+    { key: "all", label: "Semua pelanggan", short: "Semua", test: () => true },
+    { key: "active", label: "Prospek aktif", short: "Prospek aktif", test: (c) => c.status !== "deal" },
+    { key: "deal", label: "Pelanggan deal", short: "Sudah deal", test: (c) => c.status === "deal" },
+  ];
+  const targetList = () => customers.filter(TARGETS.find((t) => t.key === $("m-target").value).test);
+  const personalize = (msg, c) => msg.replace(/\{nama\}/g, c.name).replace(/\{perusahaan\}/g, c.company);
+
+  function fillTargetSelect() {
+    const cur = $("m-target").value || "all";
+    $("m-target").innerHTML = TARGETS.map((t) => `<option value="${t.key}">${t.short} (${customers.filter(t.test).length})</option>`).join("");
+    $("m-target").value = cur;
+  }
+
+  function renderPreview() {
+    fillTargetSelect();
+    const list = targetList();
+    const msg = $("m-message").value.trim();
+    const sample = list[0] || customers[0];
+    $("m-preview").innerHTML = msg
+      ? `${esc(personalize(msg, sample))}<span class="time">Contoh untuk ${esc(sample.name)} · ${fmtTime(new Date())}</span>`
+      : `<span class="muted">Pratinjau pesan muncul di sini.</span>`;
+    $("btn-send").textContent = `Kirim ke ${list.length} pelanggan`;
+    $("btn-send").disabled = !list.length;
+  }
+  ["m-message", "m-target", "m-title"].forEach((id) => $(id).addEventListener("input", renderPreview));
+
+  document.querySelectorAll("[data-tpl]").forEach((chip) => chip.addEventListener("click", () => {
+    const t = TEMPLATES[+chip.dataset.tpl];
+    $("m-title").value = t.title;
+    $("m-target").value = t.target;
+    $("m-message").value = t.message;
+    $("promo-error").textContent = "";
+    renderPreview();
+  }));
+
+  $("promo-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("m-title").value.trim();
+    const msg = $("m-message").value.trim();
+    const channel = $("m-channel").value;
+    const list = targetList();
+    const err = $("promo-error");
+    if (!title) return (err.textContent = "Judul promosi wajib diisi.");
+    if (!msg) return (err.textContent = "Isi pesan wajib diisi.");
+    err.textContent = "";
+
+    // Simulasi pengiriman satu per satu
+    const bar = $("send-progress");
+    const btn = $("btn-send");
+    btn.disabled = true;
+    bar.style.display = "block";
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      bar.firstElementChild.style.width = `${(i / list.length) * 100}%`;
+      btn.textContent = `Mengirim ${i}/${list.length}...`;
+      if (i < list.length) return;
+      clearInterval(timer);
+      list.forEach((c) => logActivity(c.id, "promo", `${title} (via ${channel})`));
+      campaigns.unshift({ title, channel, target: TARGETS.find((t) => t.key === $("m-target").value).label, sent: list.length, date: new Date() });
+      $("promo-form").reset();
+      setTimeout(() => { bar.style.display = "none"; bar.firstElementChild.style.width = "0"; }, 400);
+      renderAll();
+      toast(`"${title}" terkirim ke ${list.length} pelanggan via ${channel}`);
+    }, 220);
+  });
+
+  function renderCampaigns() {
+    $("campaign-table").innerHTML = campaigns.map((c) => `
+      <tr>
+        <td><b>${esc(c.title)}</b></td>
+        <td>${c.channel}</td>
+        <td>${esc(c.target)}</td>
+        <td class="right">${c.sent}</td>
+        <td>${fmtDate(c.date)}<div class="muted small">${fmtTime(c.date)}</div></td>
+      </tr>`).join("");
+  }
+
+  /* ================= TIKET ================= */
+  const TK_TABS = [
+    { key: "open", label: "Terbuka", test: (t) => t.status !== "selesai" },
+    { key: "baru", label: "Baru", test: (t) => t.status === "baru" },
+    { key: "diproses", label: "Diproses", test: (t) => t.status === "diproses" },
+    { key: "selesai", label: "Selesai", test: (t) => t.status === "selesai" },
+    { key: "all", label: "Semua", test: () => true },
+  ];
+  const PR_ORDER = { tinggi: 0, sedang: 1, rendah: 2 };
+
+  function renderTickets() {
+    $("tk-tabs").innerHTML = TK_TABS.map((t) =>
+      `<button class="${t.key === tkTab ? "active" : ""}" data-tktab="${t.key}">${t.label}<span class="count">${tickets.filter(t.test).length}</span></button>`).join("");
+    const tab = TK_TABS.find((t) => t.key === tkTab);
+    const list = tickets.filter(tab.test).sort((a, b) =>
+      (a.status === "selesai") - (b.status === "selesai") || PR_ORDER[a.priority] - PR_ORDER[b.priority] || b.date - a.date);
+
+    $("ticket-list").innerHTML = list.length
+      ? list.map((t) => {
+          const c = findCustomer(t.customerId);
+          return `<div class="ticket">
+            <div>
+              <div class="ticket-head">
+                <span class="ticket-no">${t.no}</span>
+                <span class="pill pr-${t.priority}">Prioritas ${t.priority}</span>
+                <span class="pill tk-${t.status}">${cap(t.status)}</span>
+              </div>
+              <div class="ticket-subject">${esc(t.subject)}</div>
+              <div class="ticket-body">${esc(t.body)}</div>
+              <div class="muted small">Masuk ${relative(t.date)}</div>
+            </div>
+            <div class="ticket-side">
+              <div class="who">${avatar(c)}<div><div class="name">${esc(c.name)}</div><div class="muted small">${esc(c.company)}</div><div class="small">${esc(c.phone)}</div></div></div>
+              <div class="actions">
+                <button class="btn btn-sm btn-wa" data-tk-wa="${t.id}">${svg("chat")}WhatsApp</button>
+                <button class="btn btn-sm" data-tk-call="${t.id}">${svg("phone")}Telepon</button>
+                <button class="btn btn-sm" data-detail="${c.id}">Detail</button>
+              </div>
+              <div>
+                <label for="tk-status-${t.id}" class="small">Status tiket</label>
+                <select class="input" id="tk-status-${t.id}" data-tk-status="${t.id}">
+                  ${["baru", "diproses", "selesai"].map((s) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${cap(s)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="empty">Tidak ada tiket di sini.</div>`;
+  }
+
+  $("tk-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tktab]");
+    if (b) { tkTab = b.dataset.tktab; renderTickets(); }
+  });
+  $("ticket-list").addEventListener("click", (e) => {
+    const wa = e.target.closest("[data-tk-wa]");
+    const call = e.target.closest("[data-tk-call]");
+    if (!wa && !call) return;
+    const t = tickets.find((x) => x.id === +(wa || call).dataset[wa ? "tkWa" : "tkCall"]);
+    const c = findCustomer(t.customerId);
+    logActivity(c.id, wa ? "wa" : "call", `Menindaklanjuti tiket ${t.no}: ${t.subject}`);
+    if (t.status === "baru") t.status = "diproses";
+    renderAll();
+    toast(`Demo: di aplikasi asli tombol ini langsung ${wa ? "membuka chat WhatsApp" : "menelepon"} ${c.phone}. Tiket ${t.no} kini diproses.`);
+  });
+  $("ticket-list").addEventListener("change", (e) => {
+    const id = +e.target.dataset.tkStatus;
+    if (!id) return;
+    const t = tickets.find((x) => x.id === id);
+    t.status = e.target.value;
+    logActivity(t.customerId, "ticket", `Tiket ${t.no} "${t.subject}" → ${cap(t.status)}`);
+    renderAll();
+    toast(`Tiket ${t.no} diubah ke ${cap(t.status)}`);
+  });
+
+  /* Riwayat awal untuk tiket yang sudah ada */
+  tickets.forEach((t) => findCustomer(t.customerId).history.push({ type: "ticket", note: `Tiket ${t.no} dibuat: ${t.subject}`, date: t.date }));
+  campaigns.forEach((m) => customers.forEach((c) => {
+    if (c.history[0].date < m.date) { c.history.push({ type: "promo", note: `${m.title} (via ${m.channel})`, date: m.date }); m.sent++; }
+  }));
+
+  fillCustomerSelect();
+  renderAll();
+</script>
+</body>
+</html>
