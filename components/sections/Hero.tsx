@@ -82,12 +82,17 @@ export default function Hero() {
 
           <div className="reveal d2 flex justify-center md:justify-end">
             <div className="relative w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96">
-              <div className="pf w-full h-full rounded-3xl">
+              <div className="pf w-full h-full rounded-3xl overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/profile.jpeg"
                   alt="Sona Rianda — Software Engineer & IT Consultant"
                   loading="eager"
+                  className="w-full h-full object-cover"
+                  style={{
+                    transform: "scale(1.9)",
+                    transformOrigin: "45% 55%",
+                  }}
                 />
               </div>
               <div className="absolute -bottom-4 -left-4 bg-accent text-white font-display font-bold text-sm px-4 py-2.5 rounded-2xl shadow-lg">
